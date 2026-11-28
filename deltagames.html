@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: rgb(0, 255, 255);
+    --pink: rgb(255, 0, 255);
+    --grad: linear-gradient(90deg, var(--blue), var(--pink));
+    --bg: #050508;
+    --surface: #0d0d16;
+    --text: #f2f2fa;
+    --muted: #9b9bb8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500;
+    min-height: 100vh;
+    padding: 28px 20px 48px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+  header svg { width: 64px; height: 64px; flex: none; }
+  h1 {
+    font-weight: 800; text-transform: uppercase;
+    font-size: clamp(1.8rem, 5.5vw, 3rem);
+    line-height: .95; margin: 0; letter-spacing: .01em;
+  }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+  input[type="search"] {
+    flex: 1 1 220px; min-width: 0;
+    font: inherit; color: var(--text);
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
+    border: 2px solid transparent; border-radius: 12px; padding: 11px 16px;
+  }
+  input[type="search"]::placeholder { color: var(--muted); }
+  input[type="search"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button {
+    font: inherit; font-weight: 800; cursor: pointer; color: var(--text);
+    background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--grad) border-box;
+    border: 2px solid transparent; border-radius: 12px; padding: 9px 16px;
+  }
+  .filters button[aria-pressed="true"] { background: var(--grad); color: #000; }
+  .filters button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .tile {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: 130px; padding: 18px;
+    color: var(--text); text-decoration: none;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
+    border: 2px solid transparent; border-radius: 16px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .tile:hover, .tile:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: -6px 0 22px rgba(0, 255, 255, .28), 6px 0 22px rgba(255, 0, 255, .28);
+    outline: none;
+  }
+  .tile:focus-visible { box-shadow: 0 0 0 2px var(--blue), -6px 0 22px rgba(0,255,255,.28), 6px 0 22px rgba(255,0,255,.28); }
+  .tile .name { font-weight: 800; font-size: 1.4rem; line-height: 1.1; }
+  .tile .note { font-size: .95rem; margin-top: 8px; color: var(--muted); }
+  .tile .tag {
+    font-weight: 800; font-size: .9rem; margin-top: 14px; width: fit-content;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  button.tile { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+  #player {
+    position: fixed; inset: 0; z-index: 50; background: #000;
+    display: none; flex-direction: column;
+  }
+  #player.open { display: flex; }
+  #player .bar2 { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 2px solid transparent;
+    background: linear-gradient(#000, #000) padding-box, var(--grad) border-box; }
+  #player .title { font-weight: 800; font-size: 1.1rem; flex: 1; }
+  #player button {
+    font: inherit; font-weight: 800; cursor: pointer; color: #000;
+    background: var(--grad); border: 0; border-radius: 10px; padding: 8px 16px;
+  }
+  #player button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #player iframe { flex: 1; width: 100%; border: 0; background: #000; }
+  .empty { display: none; font-size: 1.2rem; padding: 24px 0; color: var(--muted); }
+  .empty.show { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile { transition: none; }
+  }
+
+/* Code gate */
+body.locked { overflow: hidden; }
+body.locked .wrap, body.locked #player { display: none !important; }
+#gate {
+  position: fixed; inset: 0; z-index: 90; display: flex; overflow-y: auto;
+  padding: 20px 12px; text-align: center; background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(0,255,255,.16) 0%, transparent 55%),
+    radial-gradient(circle at 90% 80%, rgba(255,0,255,.16) 0%, transparent 60%);
+  transition: opacity .5s ease, visibility .5s ease;
+}
+#gate.open { opacity: 0; visibility: hidden; }
+.gate-inner { margin: auto; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#gate svg { width: 72px; height: 72px; }
+.gate-title {
+  font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .01em;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#gmsg { margin: 0; color: var(--muted); min-height: 1.5em; }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
+.dots i.on { background: var(--grad); border-color: transparent; }
+.entry {
+  width: min(560px, 100%); min-height: 56px; padding: 8px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  font-weight: 800; font-size: 1.5rem; color: var(--text);
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
+  border: 2px solid transparent; border-radius: 14px;
+}
+.entry.bad { box-shadow: 0 0 0 2px var(--pink), 0 0 22px rgba(255,0,255,.4); }
+.entry .ph { font-size: 1rem; color: var(--muted); font-weight: 500; }
+.entry .caret { width: 2px; height: 1.3em; background: var(--blue); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.kb { width: 100%; display: flex; flex-direction: column; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.kb .row { display: flex; gap: 4px; }
+.k {
+  flex: var(--w, 1) 1 0; min-width: 0; height: clamp(30px, 6.4vw, 44px);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  font: inherit; font-weight: 800; font-size: clamp(10px, 2.2vw, 15px); color: var(--text);
+  background: var(--surface); border: 1px solid #2a2a3d; border-radius: 8px; cursor: pointer;
+}
+.k.mod { color: var(--muted); }
+.k.down {
+  background: var(--grad); color: #000; border-color: transparent; transform: translateY(1px);
+  box-shadow: -3px 0 12px rgba(0,255,255,.35), 3px 0 12px rgba(255,0,255,.35);
+}
+.arrows { flex: 4.5 1 0; min-width: 0; display: flex; gap: 4px; height: clamp(30px, 6.4vw, 44px); }
+.arrows > .k { flex: 1 1 0; height: auto; }
+.stack { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.stack .k { flex: 1 1 0; height: auto; font-size: clamp(8px, 1.8vw, 12px); }
+@media (prefers-reduced-motion: reduce) { #gate.shake { animation: none; } #gate { transition: none; } .entry .caret { animation: none; } }
+#gate.shake { animation: shake .35s; }
+@keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+</style>
+</head>
+<body class="locked">
+
+<div id="gate" role="dialog" aria-modal="true" aria-label="Enter the code">
+ <div class="gate-inner">
+  <svg viewBox="-1 -1 7 7" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Delta Games logo">
+    <defs>
+      <linearGradient id="gG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0">
+        <stop offset="0" stop-color="rgb(0,255,255)"/><stop offset="1" stop-color="rgb(255,0,255)"/>
+      </linearGradient>
+    </defs>
+    <rect x="-1" y="-1" width="7" height="7" rx="1" fill="#000"/>
+    <path fill="url(#gG)" d="M0 0h1v1H0z M3 0h2v1H3z M1 1h2v1H1z M4 1h1v1H4z M1 2h1v1H1z M3 2h1v1H3z M0 3h1v1H0z M2 3h2v1H2z M0 4h2v1H0z M4 4h1v1H4z"/>
+  </svg>
+  <div class="gate-title">Delta Games</div>
+  <p id="gmsg" aria-live="polite">Enter the code to continue.</p>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="entry" id="entry" aria-label="Code entry"></div>
+  <div class="kb" id="kb" aria-label="On-screen keyboard"></div>
+ </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <svg viewBox="-1 -1 7 7" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Delta Games logo">
+      <defs>
+        <linearGradient id="gH" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0">
+          <stop offset="0" stop-color="rgb(0,255,255)"/><stop offset="1" stop-color="rgb(255,0,255)"/>
+        </linearGradient>
+      </defs>
+      <rect x="-1" y="-1" width="7" height="7" rx="1" fill="#000"/>
+      <path fill="url(#gH)" d="M0 0h1v1H0z M3 0h2v1H3z M1 1h2v1H1z M4 1h1v1H4z M1 2h1v1H1z M3 2h1v1H3z M0 3h1v1H0z M2 3h2v1H2z M0 4h2v1H0z M4 4h1v1H4z"/>
+    </svg>
+    <h1>Delta<br>Games</h1>
+  </header>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Look for stuff…" aria-label="Look for stuff…">
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">Nothing matches that search. Try a different word.</p>
+</div>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Game">
+  <div class="bar2"><div class="title" id="ptitle"></div><button type="button" id="pclose">Close</button></div>
+  <iframe id="pframe" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write"></iframe>
+</div>
+
+<script>
+  // Minecraft page: the Minecraft code document shown live on top, with the code editor below it.
+  const MC_DOC_VIEW = "https://docs.google.com/document/d/1OEjp4ObJSHKwS6IcF4UM41NAGO0_5KM6WNPkVbqYnZw/preview";
+  const MC_DOC_EDIT = "https://docs.google.com/document/d/1OEjp4ObJSHKwS6IcF4UM41NAGO0_5KM6WNPkVbqYnZw/edit?tab=t.0";
+  const EDITOR_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CiAgICA8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CiAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+CiAgICA8dGl0bGU+RnVsbHNjcmVlbiBDb2RlIEVkaXRvcjwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUV4bysyOndnaHRANTAwOzgwMCZkaXNwbGF5PXN3YXAiIHJlbD0ic3R5bGVzaGVldCI+CiAgICA8c3R5bGU+CiAgICAgICAgLyogRlVMTFNDUkVFTiBMQVlPVVQgKi8KICAgICAgICAqIHsgYm94LXNpemluZzogYm9yZGVyLWJveDsgfQoKICAgICAgICBodG1sLCBib2R5IHsKICAgICAgICAgICAgbWFyZ2luOiAwOwogICAgICAgICAgICBwYWRkaW5nOiAwOwogICAgICAgICAgICBoZWlnaHQ6IDEwMCU7CiAgICAgICAgICAgIGZvbnQtZmFtaWx5OiAiRXhvIDIiLCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA1MDA7CiAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47CiAgICAgICAgICAgIGJhY2tncm91bmQtY29sb3I6ICMwNTA1MDg7CiAgICAgICAgICAgIGNvbG9yOiAjZjJmMmZhOwogICAgICAgIH0KCiAgICAgICAgLyogSEVBREVSIC8gVE9PTEJBUiAqLwogICAgICAgIC50b29sYmFyIHsKICAgICAgICAgICAgaGVpZ2h0OiA1MHB4OwogICAgICAgICAgICBiYWNrZ3JvdW5kOiAjMGQwZDE2OwogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyOwogICAgICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47CiAgICAgICAgICAgIHBhZGRpbmc6IDAgMjBweDsKICAgICAgICAgICAgYm9yZGVyLWJvdHRvbTogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKSAxOwogICAgICAgIH0KCiAgICAgICAgLnRpdGxlIHsKICAgICAgICAgICAgZm9udC1zaXplOiAxNXB4OwogICAgICAgICAgICBmb250LXdlaWdodDogODAwOwogICAgICAgICAgICBsZXR0ZXItc3BhY2luZzogLjA0ZW07CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgLXdlYmtpdC1iYWNrZ3JvdW5kLWNsaXA6IHRleHQ7CiAgICAgICAgICAgIGJhY2tncm91bmQtY2xpcDogdGV4dDsKICAgICAgICAgICAgY29sb3I6IHRyYW5zcGFyZW50OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uIHsKICAgICAgICAgICAgZm9udC1mYW1pbHk6IGluaGVyaXQ7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA4MDA7CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgY29sb3I6ICMwMDA7CiAgICAgICAgICAgIGJvcmRlcjogbm9uZTsKICAgICAgICAgICAgcGFkZGluZzogOHB4IDE4cHg7CiAgICAgICAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgICAgICAgIGN1cnNvcjogcG9pbnRlcjsKICAgICAgICAgICAgZm9udC1zaXplOiAxNHB4OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uOmhvdmVyIHsgZmlsdGVyOiBicmlnaHRuZXNzKDEuMTUpOyB9CgogICAgICAgIC8qIEVESVRPUiBBTkQgUFJFVklFVyBTUExJVCAqLwogICAgICAgIC5jb250YWluZXIgewogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBoZWlnaHQ6IGNhbGMoMTAwdmggLSA1MHB4KTsKICAgICAgICAgICAgd2lkdGg6IDEwMCU7CiAgICAgICAgfQoKICAgICAgICB0ZXh0YXJlYSB7CiAgICAgICAgICAgIGZsZXg6IDE7CiAgICAgICAgICAgIGhlaWdodDogMTAwJTsKICAgICAgICAgICAgYmFja2dyb3VuZDogIzBkMGQxNjsKICAgICAgICAgICAgY29sb3I6ICNmMmYyZmE7CiAgICAgICAgICAgIGNhcmV0LWNvbG9yOiByZ2IoMCwyNTUsMjU1KTsKICAgICAgICAgICAgcGFkZGluZzogMjBweDsKICAgICAgICAgICAgZm9udC1mYW1pbHk6ICJFeG8gMiIsIHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsKICAgICAgICAgICAgZm9udC13ZWlnaHQ6IDUwMDsKICAgICAgICAgICAgZm9udC1zaXplOiAxNnB4OwogICAgICAgICAgICBib3JkZXI6IG5vbmU7CiAgICAgICAgICAgIGJvcmRlci1yaWdodDogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCgxODBkZWcsIHJnYigwLDI1NSwyNTUpLCByZ2IoMjU1LDAsMjU1KSkgMTsKICAgICAgICAgICAgb3V0bGluZTogbm9uZTsKICAgICAgICAgICAgcmVzaXplOiBub25lOwogICAgICAgIH0KCiAgICAgICAgdGV4dGFyZWE6OnBsYWNlaG9sZGVyIHsgY29sb3I6ICM5YjliYjg7IH0KCiAgICAgICAgaWZyYW1lIHsKICAgICAgICAgICAgZmxleDogMTsKICAgICAgICAgICAgaGVpZ2h0OiAxMDAlOwogICAgICAgICAgICBiYWNrZ3JvdW5kOiB3aGl0ZTsKICAgICAgICAgICAgYm9yZGVyOiBub25lOwogICAgICAgIH0KICAgIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CgogICAgPGRpdiBjbGFzcz0idG9vbGJhciI+CiAgICAgICAgPGRpdiBjbGFzcz0idGl0bGUiPkhUTUwgRURJVE9SPC9kaXY+CiAgICAgICAgPGJ1dHRvbiBvbmNsaWNrPSJvcGVuSW5OZXdUYWIoKSI+T3BlbiBpbiBOZXcgVGFiIOKGlzwvYnV0dG9uPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY29udGFpbmVyIj4KICAgICAgICA8dGV4dGFyZWEgaWQ9ImVkaXRvciIgc3BlbGxjaGVjaz0iZmFsc2UiIHBsYWNlaG9sZGVyPSJXcml0ZSBIVE1MIGhlcmUuLi4iPjwvdGV4dGFyZWE+CiAgICAgICAgPGlmcmFtZSBpZD0icHJldmlldyI+PC9pZnJhbWU+CiAgICA8L2Rpdj4KCiAgICA8c2NyaXB0PgogICAgICAgIGNvbnN0IGVkaXRvciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdlZGl0b3InKTsKICAgICAgICBjb25zdCBwcmV2aWV3ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByZXZpZXcnKTsKCiAgICAgICAgLy8gVXBkYXRlIHNpZGUtYnktc2lkZSBwcmV2aWV3IGxpdmUKICAgICAgICBlZGl0b3IuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCAoKSA9PiB7CiAgICAgICAgICAgIGNvbnN0IGNvbnRlbnQgPSBlZGl0b3IudmFsdWU7CiAgICAgICAgICAgIGNvbnN0IGRvYyA9IHByZXZpZXcuY29udGVudERvY3VtZW50IHx8IHByZXZpZXcuY29udGVudFdpbmRvdy5kb2N1bWVudDsKICAgICAgICAgICAgZG9jLm9wZW4oKTsKICAgICAgICAgICAgZG9jLndyaXRlKGNvbnRlbnQpOwogICAgICAgICAgICBkb2MuY2xvc2UoKTsKICAgICAgICB9KTsKCiAgICAgICAgLy8gRnVuY3Rpb24gdG8gbGF1bmNoIHRoZSBjdXJyZW50IGNvZGUgaW4gYSBuZXcgd2luZG93CiAgICAgICAgZnVuY3Rpb24gb3BlbkluTmV3VGFiKCkgewogICAgICAgICAgICBjb25zdCBjb2RlID0gZWRpdG9yLnZhbHVlOwogICAgICAgICAgICBjb25zdCBuZXdXaW5kb3cgPSB3aW5kb3cub3BlbigpOwogICAgICAgICAgICBpZiAobmV3V2luZG93KSB7CiAgICAgICAgICAgICAgICBuZXdXaW5kb3cuZG9jdW1lbnQub3BlbigpOwogICAgICAgICAgICAgICAgbmV3V2luZG93LmRvY3VtZW50LndyaXRlKGNvZGUpOwogICAgICAgICAgICAgICAgbmV3V2luZG93LmRvY3VtZW50LmNsb3NlKCk7CiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICBhbGVydCgiUG9wdXAgYmxvY2tlZCEgUGxlYXNlIGFsbG93IHBvcHVwcyB0byBvcGVuIHRoZSBwcmV2aWV3LiIpOwogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAvLyBPcHRpb25hbDogRGVmYXVsdCBzdGFydGluZyBjb2RlCiAgICAgICAgZWRpdG9yLnZhbHVlID0gYDwhRE9DVFlQRSBodG1sPlxuPGh0bWw+XG48aGVhZD5cbjxzdHlsZT5cbiAgYm9keSB7IGZvbnQtZmFtaWx5OiBzYW5zLXNlcmlmOyB0ZXh0LWFsaWduOiBjZW50ZXI7IHBhZGRpbmctdG9wOiA1MHB4OyB9XG4gIGgxIHsgY29sb3I6ICMwMDdhY2M7IH1cbjwvc3R5bGU+XG48L2hlYWQ+XG48Ym9keT5cbiAgPGgxPkhleSwgdGhlcmUhPC9oMT5cbiAgPHA+UHV0IHNvbWUgY29kZSBpbiBhbmQgcHJlc3MgIk9wZW4gaW4gTmV3IFRhYiIgdG8gcGxheSBNaW5lY3JhZnQuPC9wPlxuPC9ib2R5PlxuPC9odG1sPmA7CiAgICAgICAgZWRpdG9yLmRpc3BhdGNoRXZlbnQobmV3IEV2ZW50KCdpbnB1dCcpKTsKICAgIDwvc2NyaXB0PgoKPC9ib2R5Pgo8L2h0bWw+"; // the code editor, exactly as supplied
+  const WRAPPER_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; font-family: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 500; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  .docbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 20px; background: #0d0d16; color: #9b9bb8; font-size: 14px; font-weight: 800; }
+  .docbar a { color: #00ffff; text-decoration: none; font-weight: normal; }
+  .docbar a:hover { text-decoration: underline; }
+  #doc { flex: 0 0 40%; min-height: 0; width: 100%; border: 0; border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, rgb(0,255,255), rgb(255,0,255)) 1; background: #fff; }
+  #ed { flex: 1; min-height: 0; width: 100%; border: 0; background: #1e1e1e; }
+</style>
+</head>
+<body>
+  <div class="docbar">
+    <span>MINECRAFT CODE</span>
+    <a href="__DOC_EDIT__" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+  </div>
+  <iframe id="doc" title="Minecraft code" src="__DOC_VIEW__"></iframe>
+  <iframe id="ed" title="HTML editor" allow="fullscreen"></iframe>
+  <script>
+    // The code editor sits in its own frame below the document.
+    const bytes = Uint8Array.from(atob("__EDITOR_B64__"), c => c.charCodeAt(0));
+    document.getElementById("ed").srcdoc = new TextDecoder().decode(bytes);
+  <\/script>
+</body>
+</html>`;
+  const MINECRAFT_PAGE = WRAPPER_HTML
+    .replace("__DOC_VIEW__", () => MC_DOC_VIEW)
+    .replace("__DOC_EDIT__", () => MC_DOC_EDIT)
+    .replace("__EDITOR_B64__", () => EDITOR_B64);
+
+  // GAMES. Each entry has a title plus EITHER:
+  //   embed: `...html code...`  -> opens inside the page in the full-screen player
+  //   url: "https://..."        -> opens that link in a new tab
+  const GAMES = [
+    // { title: "Game title", embed: `<paste embed html here>` },
+    // { title: "Link title", url: "https://example.com" },
+    {
+      title: "Tung Tung Proxy",
+      embed: `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  .frame {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <iframe src="https://s3.amazonaws.com/cedarstudy/index.html" allow="fullscreen"></iframe>
+  </div>
+</body>
+</html>`
+    },
+    {
+      title: "Astra Proxy",
+      embed: `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  .frame {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <iframe src="https://s3.amazonaws.com/learn-for-free/index.html" allow="fullscreen"></iframe>
+  </div>
+</body>
+</html>`
+    },
+    {
+      title: "Strawberri",
+      embed: `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  .frame {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <iframe src="https://s3.amazonaws.com/strawberrii/index.html" allow="fullscreen"></iframe>
+  </div>
+</body>
+</html>`
+    },
+    {
+      title: "Delta UGS",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rift</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: rgb(0, 255, 255);
+            --pink: rgb(255, 0, 255);
+            --grad: linear-gradient(90deg, var(--blue), var(--pink));
+            --bg-color: #050508;
+            --card-bg: #0d0d16;
+            --border-color: #2a2a3d;
+            --text-main: #f2f2fa;
+            --text-muted: #9b9bb8;
+        }
+
+        body {
+            font-family: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-weight: 500;
+            background: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 255, 0.16) 0%, transparent 55%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.16) 0%, transparent 60%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 85px;
+            height: 100vh;
+            background: rgba(13, 13, 22, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 25px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            border-right: 2px solid transparent;
+            border-image: linear-gradient(180deg, rgb(0, 255, 255), rgb(255, 0, 255)) 1;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #3b3b4f;
+            border-radius: 4px;
+        }
+
+        .sidebar-btn {
+            font-family: inherit;
+            background: rgba(13, 13, 22, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            color: var(--text-muted);
+            text-align: center;
+            min-height: 45px;
+        }
+
+        .sidebar-btn:hover {
+            background: var(--grad);
+            border-color: transparent;
+            color: #000000;
+            transform: translateY(-2px);
+            box-shadow: -4px 0 16px rgba(0, 255, 255, 0.35), 4px 0 16px rgba(255, 0, 255, 0.35);
+        }
+
+        .sidebar-btn.empty {
+            opacity: 0.15;
+            cursor: default;
+        }
+
+        .sidebar-btn.empty:hover {
+            transform: none;
+            background: rgba(13, 13, 22, 0.8);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+            box-shadow: none;
+        }
+
+        .main-content {
+            margin-left: 105px;
+            flex: 1;
+            padding: 40px 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Header */
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 5px;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 12px rgba(255, 0, 255, 0.25));
+        }
+
+        .subtitle-container {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 35px;
+            font-weight: 500;
+            font-size: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 27px;
+        }
+
+        /* Typing Effect */
+        .typing-text::after {
+            content: 'UGS files for Delta Games!';
+            animation: blink 1s infinite;
+        }
+
+        .search-wrapper {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        #searchInput {
+            font-family: inherit;
+            background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box, var(--grad) border-box !important;
+            border: 2px solid transparent !important;
+            color: #ffffff !important;
+            outline: none;
+            padding: 15px 20px;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 14px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        #searchInput::placeholder {
+            color: var(--text-muted);
+        }
+
+        #searchInput:focus {
+            box-shadow: -4px 0 20px rgba(0, 255, 255, 0.3), 4px 0 20px rgba(255, 0, 255, 0.3);
+            transform: scale(1.01);
+        }
+
+        #lolbutton {
+            font-family: inherit;
+            font-weight: 800;
+            background: rgba(13, 13, 22, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 20px;
+            transition: all 0.2s ease;
+        }
+
+        #lolbutton:hover {
+            background: var(--grad);
+            color: #000000;
+            border-color: transparent;
+        }
+
+        .letter-section {
+            margin-bottom: 45px;
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .letter-header {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .letter-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--grad);
+            box-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Game list buttons */
+        input[type="button"] {
+            font-family: inherit;
+            background: linear-gradient(135deg, #0f0f1a 0%, #0b0b13 100%);
+            border: 1px solid var(--border-color);
+            padding: 18px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 100%;
+            max-width: 650px;
+            color: #e5e7eb;
+            text-align: left;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        input[type="button"]:hover {
+            border-color: rgba(0, 255, 255, 0.6);
+            color: #ffffff;
+            transform: translateY(-2px) scale(1.005);
+            box-shadow: -4px 0 18px rgba(0, 255, 255, 0.2), 4px 0 18px rgba(255, 0, 255, 0.2);
+        }
+
+        input[type="button"]:active {
+            transform: translateY(1px);
+        }
+
+        .empty-message {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 15px 5px;
+            }
+            .sidebar-btn {
+                padding: 10px 5px;
+                font-size: 14px;
+                border-radius: 8px;
+            }
+            .main-content {
+                margin-left: 80px;
+                padding: 25px 15px;
+            }
+            h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="main-content">
+        <h1>Delta UGS</h1>
+        <div class="subtitle-container">
+            <span class="typing-text" id="typingSubtitle"></span>
+        </div>
+        
+        <div class="search-wrapper">
+            <input type="text" placeholder="Find some games or smtn…" id="searchInput">
+            <script src="https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js"><\/script>
+            <br>
+            <button id="lolbutton" onclick="const script = document.createElement('script');script.src = 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@latest/game.js';document.body.appendChild(script);">Click to force load scripts</button>
+        </div> 
+
+        <div id="sections-container"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js"><\/script>
+    <script>
+        // Immersive Interactive Effects Definitions
+        
+        // 1. Sleek Subtitle Auto-Typing Effect
+        const phrases = ["UGS files for Delta Games!", "Engineered flawlessly.", "Welcome to Rift."];
+        let phraseIdx = 0, letterIdx = 0, isDeleting = false;
+        const targetEl = document.getElementById("typingSubtitle");
+
+        function typeLoop() {
+            const currentPhrase = phrases[phraseIdx];
+            if (isDeleting) {
+                targetEl.textContent = currentPhrase.substring(0, letterIdx - 1);
+                letterIdx--;
+            } else {
+                targetEl.textContent = currentPhrase.substring(0, letterIdx + 1);
+                letterIdx++;
+            }
+
+            let typeSpeed = isDeleting ? 35 : 75;
+
+            if (!isDeleting && letterIdx === currentPhrase.length) {
+                typeSpeed = 2200; // Pause at end of phrase
+                isDeleting = true;
+            } else if (isDeleting && letterIdx === 0) {
+                isDeleting = false;`
+    },
+    {
+      title: "Isaac",
+      embed: `<!-- Ultimate Game Stash file--> 
+<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+
+
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>really cool flash game</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+    #flash-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: black;
+      overflow: hidden;
+    }
+    .black-box {
+      position: fixed;
+      background: black;
+      z-index: 10;
+    }
+    #box-top {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+    }
+    #box-bottom {
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+    }
+    #box-left {
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 100%;
+    }
+    #box-right {
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 100%;
+    }
+    ruffle-player {
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: block;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.2.0-nightly.2025.10.2/ruffle.min.js"><\/script>
+</head>
+<body>
+  <div id="flash-container"></div>
+  <div class="black-box" id="box-top"></div>
+  <div class="black-box" id="box-bottom"></div>
+  <div class="black-box" id="box-left"></div>
+  <div class="black-box" id="box-right"></div>
+  <script>
+    const container = document.getElementById("flash-container");
+    const boxTop = document.getElementById("box-top");
+    const boxBottom = document.getElementById("box-bottom");
+    const boxLeft = document.getElementById("box-left");
+    const boxRight = document.getElementById("box-right");
+    
+    function resizeGame() {
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      const aspectRatio = 5.5 / 3;
+      
+      // Use 95% of available space instead of 100%
+      let width = Math.floor(windowWidth * 1);
+      let height = Math.floor(width / aspectRatio);
+      
+      if (height > windowHeight * 1) {
+        height = Math.floor(windowHeight * 1);
+        width = Math.floor(height * aspectRatio);
+      }
+      
+      container.style.width = \`\${width}px\`;
+      container.style.height = \`\${height}px\`;
+      
+      // Calculate margins
+      const topMargin = (windowHeight - height) / 2;
+      const leftMargin = (windowWidth - width) / 2;
+      
+      // Set black box sizes
+      boxTop.style.height = \`\${topMargin}px\`;
+      boxBottom.style.height = \`\${topMargin}px\`;
+      boxLeft.style.width = \`\${leftMargin}px\`;
+      boxRight.style.width = \`\${leftMargin}px\`;
+    }
+    
+    window.addEventListener("resize", resizeGame);
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeGame();
+      const ruffle = window.RufflePlayer?.newest() || window.RufflePlayer?.createPlayer();
+      if (ruffle && container) {
+        const player = ruffle.createPlayer();
+        player.style.width = "100%";
+        player.style.height = "100%";
+        player.style.background = "black";
+        container.appendChild(player);
+        player.load("https://cdn.jsdelivr.net/gh/RobiFet/CMinterview@a4017231eca9f2173ad7ec0e63b01e4786b4ad6b/web/src/BiWrath.swf");
+      } else {
+        container.textContent = "Ruffle failed to load."; 
+      }
+    });
+  <\/script>
+    <param name="movie" value="https://cdn.jsdelivr.net/gh/RobiFet/CMinterview@a4017231eca9f2173ad7ec0e63b01e4786b4ad6b/web/src/BiWrath.swf">
+    <embed src="https://cdn.jsdelivr.net/gh/RobiFet/CMinterview@a4017231eca9f2173ad7ec0e63b01e4786b4ad6b/web/src/BiWrath.swf" width="100%" height="100%">
+</body>
+</html>`
+    },
+    {
+      title: "Minecraft",
+      embed: MINECRAFT_PAGE
+    },
+    {
+      title: "Bypass",
+      embed: `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    text-align: center;
+    color: white;
+    background: #080810;
+    font-family: sans-serif;
+    margin: 0;
+}
+
+h1 {
+    font-size: 36px;
+    background: linear-gradient(to right, 
+        rgba(0,255,255,1), 
+        rgba(255,0,255,1)
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+input[type="text"] {
+    background: #171725;
+    height: 55px;
+    width: 400px;
+    max-width: 90%;
+    font-size: 20px;
+    color: white;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding-left: 15px;
+    outline: none;
+    background-image:
+        linear-gradient(#171725, #171725),
+        linear-gradient(to right,
+            rgba(0,255,255,1),
+            rgba(255,0,255,1)
+        );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+}
+
+input[type="text"]::placeholder {
+    color: #9999aa;
+}
+
+input[type="text"]:focus {
+    box-shadow: 0 0 15px rgba(0,255,255,0.3);
+}
+
+button {
+    background: linear-gradient(to right,
+        rgba(0,255,255,1),
+        rgba(255,0,255,1)
+    );
+    height: 120px;
+    width: 400px;
+    max-width: 90%;
+    font-size: 35px;
+    font-weight: bold;
+    color: #080810;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 25px rgba(255,0,255,0.4);
+}
+
+</style>
+</head>
+
+<body>
+
+<br><br>
+
+<center>
+
+    <h1>Freedom-Project Local Bypass</h1>
+
+    <br><br>
+
+    <input type="text" id="urlInput" placeholder="Enter URL" required>
+
+    <br><br>
+
+    <button>Bypass</button>
+
+</center>
+
+<script>
+var win;
+
+document.querySelector('button').onclick = function() {
+
+    var urlInput = document.getElementById('urlInput');
+    var url = urlInput.value.trim();
+
+    if (!url.startsWith("https://") && !url.startsWith("http://")) {
+        url = "https://" + url;
+    }
+
+    if (urlInput.value.trim()) {
+
+        if (win && !win.closed) {
+            win.focus();
+        } else {
+            win = window.open();
+
+            if (!win) {
+                alert("Please allow pop-ups for this page.");
+                return;
+            }
+
+            win.document.body.style.margin = '0';
+            win.document.body.style.height = '100vh';
+
+            var iframe = win.document.createElement('iframe');
+
+            iframe.style.border = 'none';
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.margin = '0';
+
+            iframe.src = url;
+
+            win.document.body.appendChild(iframe);
+        }
+
+        document.querySelector('button').innerHTML = "Local-Page Opened!";
+    }
+};
+<\/script>
+
+</body>
+</html>`
+    },
+    {
+      title: "File Helper",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:rgb(0,255,255);--magenta:rgb(255,0,255);--grad:linear-gradient(90deg,var(--teal),var(--magenta));--bg:#050508;--surface:#0d0d16;--ink:#f2f2fa;--muted:#9b9bb8;--line:#2a2a3d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+p.lead{color:var(--muted);margin:0 0 24px}
+#drop,.opts,#list,textarea{background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:14px}
+#drop{padding:36px 20px;text-align:center;transition:box-shadow .15s}
+#drop.over{box-shadow:-6px 0 22px rgba(0,255,255,.35),6px 0 22px rgba(255,0,255,.35)}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 16px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box}
+button:hover:not(:disabled){background:var(--grad);color:#000}
+button.primary{background:var(--grad);color:#000}
+button.primary:hover:not(:disabled){filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.opts{display:grid;gap:12px;margin:24px 0;padding:16px}
+.opts label{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opts input[type=text],.opts select{font:inherit;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.opts input[type=checkbox]{accent-color:var(--magenta);width:18px;height:18px}
+#status{color:var(--muted);margin:12px 0}
+#list{max-height:220px;overflow:auto;padding:8px 14px;font-size:.9rem;margin-bottom:16px}
+#list div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+#list span.k{color:var(--muted);white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+textarea{width:100%;height:160px;margin-top:16px;font:12px/1.4 monospace;color:var(--ink);padding:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>File Helper</h1>
+<p class="lead">Drop your files or a whole folder and merge them into one HTML file. Everything stays on your computer; nothing is uploaded anywhere.</p>
+
+<div id="drop">
+  <p style="margin:0 0 4px">Drag files or folders here</p>
+  <div class="row">
+    <button id="pickFiles">Choose files</button>
+    <button id="pickFolder">Choose a folder</button>
+  </div>
+  <input id="fi" type="file" multiple hidden>
+  <input id="fo" type="file" webkitdirectory multiple hidden>
+</div>
+
+<div class="opts">
+  <label>Page title <input type="text" id="title" value="Combined files"></label>
+  <label>Order
+    <select id="order">
+      <option value="name">By name (natural: 2 before 10)</option>
+      <option value="path">By folder path</option>
+      <option value="added">As added</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="toc" checked> Add a clickable table of contents</label>
+  <label><input type="checkbox" id="imgs" checked> Embed images (makes the file larger)</label>
+  <label><input type="checkbox" id="md" checked> Format Markdown (.md) files</label>
+</div>
+
+<div id="status">No files added yet.</div>
+<div id="list" hidden></div>
+
+<div class="actions">
+  <button class="primary" id="dl" disabled>Download single HTML file</button>
+  <button id="cp" disabled>Copy HTML code</button>
+  <button id="clr" disabled>Clear</button>
+</div>
+<textarea id="out" hidden readonly aria-label="Generated HTML"></textarea>
+</main>
+
+<script>
+(function(){
+var files=[];
+var $=function(i){return document.getElementById(i)};
+var NL=String.fromCharCode(10),CR=String.fromCharCode(13),TAB=String.fromCharCode(9),BT=String.fromCharCode(96);
+var TEXT=/\\.(txt|md|markdown|csv|tsv|json|xml|yml|yaml|log|js|ts|jsx|tsx|py|java|c|cpp|h|cs|go|rb|php|sh|css|sql|ini|cfg|toml|rtf|html?)$/i;
+var IMG=/\\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i;
+var coll=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}
+function pathOf(f){return f.webkitRelativePath||f._path||f.name}
+
+function add(list){
+  var seen={};files.forEach(function(f){seen[pathOf(f)+f.size]=1});
+  Array.prototype.forEach.call(list,function(f){var k=pathOf(f)+f.size;if(!seen[k]){files.push(f);seen[k]=1}});
+  render();
+}
+function render(){
+  var tot=files.reduce(function(a,f){return a+f.size},0);
+  $('status').textContent=files.length?files.length+' file'+(files.length>1?'s':'')+' added ('+fmt(tot)+').':'No files added yet.';
+  var l=$('list');l.hidden=!files.length;l.innerHTML='';
+  files.slice(0,300).forEach(function(f){var d=document.createElement('div');d.innerHTML='<span>'+esc(pathOf(f))+'</span><span class="k">'+fmt(f.size)+'</span>';l.appendChild(d)});
+  if(files.length>300){var m=document.createElement('div');m.textContent='...and '+(files.length-300)+' more';l.appendChild(m)}
+  ['dl','cp','clr'].forEach(function(i){$(i).disabled=!files.length});
+}
+
+$('pickFiles').onclick=function(){$('fi').click()};
+$('pickFolder').onclick=function(){$('fo').click()};
+$('fi').onchange=function(e){add(e.target.files);e.target.value=''};
+$('fo').onchange=function(e){add(e.target.files);e.target.value=''};
+$('clr').onclick=function(){files=[];$('out').hidden=true;render()};
+
+var drop=$('drop');
+['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){
+  var items=e.dataTransfer.items,entries=[];
+  if(items&&items.length&&items[0].webkitGetAsEntry){
+    for(var i=0;i<items.length;i++){var en=items[i].webkitGetAsEntry();if(en)entries.push(en)}
+    walkAll(entries).then(add);
+  }else add(e.dataTransfer.files);
+});
+function walkAll(entries){
+  var out=[];
+  function walk(en,prefix){
+    return new Promise(function(res){
+      if(en.isFile){en.file(function(f){f._path=prefix+f.name;out.push(f);res()},function(){res()})}
+      else{
+        var r=en.createReader(),all=[];
+        (function read(){r.readEntries(function(b){
+          if(b.length){all=all.concat(b);read()}
+          else Promise.all(all.map(function(c){return walk(c,prefix+en.name+'/')})).then(res)
+        },function(){res()})})();
+      }
+    });
+  }
+  return Promise.all(entries.map(function(e){return walk(e,'')})).then(function(){return out});
+}
+
+function readText(f){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){res('')};r.readAsText(f)})}
+function readURL(f){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){res('')};r.readAsDataURL(f)})}
+
+var CODE_RE=new RegExp(BT+'([^'+BT+']+)'+BT,'g');
+function inline(s){
+  s=esc(s);
+  s=s.replace(CODE_RE,'<code>$1</code>');
+  s=s.replace(/\\*\\*([^*]+)\\*\\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\\*([^*\\n]+)\\*/g,'1<em>2</em>');
+  s=s.replace(/\\[([^\\]]+)\\]\\((https?:[^)\\s]+)\\)/g,'<a href="2">1</a>');
+  return s;
+}
+function markdown(src){
+  var FENCE=BT+BT+BT;
+  var lines=src.replace(/\\r/g,'').split(NL),out=[],i=0,list=null,para=[];
+  function flushP(){if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[]}}
+  function flushL(){if(list){out.push('</'+list+'>');list=null}}
+  while(i<lines.length){
+    var ln=lines[i],m;
+    if(ln.indexOf(FENCE)===0){flushP();flushL();var code=[];i++;while(i<lines.length&&lines[i].indexOf(FENCE)!==0){code.push(lines[i]);i++}out.push('<pre>'+esc(code.join(NL))+'</pre>');i++;continue}
+    if((m=ln.match(/^(#{1,6})\\s+(.*)$/))){flushP();flushL();var n=Math.min(m[1].length+2,6);out.push('<h'+n+'>'+inline(m[2])+'</h'+n+'>');i++;continue}
+    if((m=ln.match(/^\\s*([-*+]|\\d+\\.)\\s+(.*)$/))){flushP();var t=/\\d/.test(m[1])?'ol':'ul';if(list!==t){flushL();out.push('<'+t+'>');list=t}out.push('<li>'+inline(m[2])+'</li>');i++;continue}
+    if(/^>\\s?/.test(ln)){flushP();flushL();out.push('<blockquote>'+inline(ln.replace(/^>\\s?/,''))+'</blockquote>');i++;continue}
+    if(/^\\s*$/.test(ln)){flushP();flushL();i++;continue}
+    flushL();para.push(ln.trim());i++;
+  }
+  flushP();flushL();return out.join(NL);
+}
+function csvTable(src,delim){
+  var rows=[],row=[],cur='',q=false;
+  for(var i=0;i<src.length;i++){
+    var c=src[i];
+    if(q){if(c==='"'){if(src[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===delim){row.push(cur);cur=''}
+    else if(c===NL){row.push(cur);rows.push(row);row=[];cur=''}
+    else if(c!==CR)cur+=c;
+  }
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  if(!rows.length)return '';
+  var h='<div class="scroll"><table>';
+  rows.forEach(function(r,ri){h+='<tr>'+r.map(function(c){return(ri?'<td>':'<th>')+esc(c)+(ri?'</td>':'</th>')}).join('')+'</tr>'});
+  return h+'</table></div>';
+}
+
+async function build(){
+  var list=files.slice();
+  var mode=$('order').value;
+  if(mode==='name')list.sort(function(a,b){return coll.compare(a.name,b.name)});
+  if(mode==='path')list.sort(function(a,b){return coll.compare(pathOf(a),pathOf(b))});
+  var wantImg=('imgs').checked,wantMd=('md').checked,wantToc=$('toc').checked;
+  var secs=[],toc=[],skipped=0;
+  for(var i=0;i<list.length;i++){
+    var f=list[i],p=pathOf(f),id='f'+(i+1),body='';
+    $('status').textContent='Reading '+(i+1)+' of '+list.length+'...';
+    if(/\\.(md|markdown)$/i.test(p)&&wantMd)body='<div class="md">'+markdown(await readText(f))+'</div>';
+    else if(/\\.csv$/i.test(p))body=csvTable(await readText(f),',');
+    else if(/\\.tsv$/i.test(p))body=csvTable(await readText(f),TAB);
+    else if(IMG.test(p)){
+      if(wantImg)body='<img alt="'+esc(f.name)+'" src="'+await readURL(f)+'">';
+      else{body='<p class="note">Image not embedded.</p>'}
+    }
+    else if(TEXT.test(p)||f.type.indexOf('text/')===0)body='<pre>'+esc(await readText(f))+'</pre>';
+    else{body='<p class="note">Binary file ('+esc(f.type||'unknown type')+', '+fmt(f.size)+') could not be shown as text.</p>';skipped++}
+    toc.push('<li><a href="#'+id+'">'+esc(p)+'</a></li>');
+    secs.push('<section id="'+id+'"><h2>'+esc(p)+'</h2>'+body+'</section>');
+  }
+  var t=esc($('title').value||'Combined files');
+  var css='body{font:16px/1.6 Georgia,serif;margin:0 auto;max-width:860px;padding:24px 20px;color:#f2f2fa;background:#050508}'
+   +'a{color:#00ffff}h1{font-size:2rem;background:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));-webkit-background-clip:text;background-clip:text;color:transparent}'
+   +'section{border-top:1px solid #8884;padding-top:8px;margin-top:32px}h2{font-size:1.15rem;word-break:break-all}'
+   +'pre{background:#0d0d16;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 monospace;border-radius:6px}'
+   +'img{max-width:100%;height:auto}.scroll{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #8886;padding:4px 8px;text-align:left}th{background:#0d0d16}'
+   +'.note{opacity:.7;font-style:italic}code{font:.9em monospace}blockquote{margin:0;padding-left:12px;border-left:3px solid #8886}';
+  var html='<!DOCTYPE html>'+NL+'<html lang="en">'+NL+'<head>'+NL+'<meta charset="utf-8">'+NL+'<meta name="viewport" content="width=device-width, initial-scale=1">'+NL+'<title>'+t+'</title>'+NL+'<style>'+css+'</style>'+NL+'</head>'+NL+'<body>'+NL+'<h1>'+t+'</h1>'+NL
+   +(wantToc?'<nav><h2>Contents ('+list.length+')</h2><ol>'+toc.join(NL)+'</ol></nav>'+NL:'')
+   +secs.join(NL)+NL+'</body>'+NL+'</html>';
+  $('status').textContent=list.length+' files merged ('+fmt(html.length)+')'+(skipped?'; '+skipped+' binary file(s) listed but not shown.':'.');
+  return html;
+}
+
+$('dl').onclick=async function(){
+  $('dl').disabled=true;
+  var html=await build();
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download='combined.html';document.body.appendChild(a);a.click();a.remove();
+  $('dl').disabled=false;
+};
+$('cp').onclick=async function(){
+  var html=await build();
+  var o=$('out');o.hidden=false;o.value=html;o.select();
+  try{await navigator.clipboard.writeText(html);$('status').textContent+=' Copied to clipboard.'}
+  catch(e){try{document.execCommand('copy');$('status').textContent+=' Copied to clipboard.'}catch(e2){$('status').textContent+=' Select the text below and copy it.'}}
+};
+})();
+<\/script>
+</body>
+</html>`
+    },
+    {
+      title: "Quiz Maker",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 8px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mu);margin:0 0 20px}
+.box,textarea{background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box;border:2px solid transparent;border-radius:14px;color:var(--ink);font:inherit}
+textarea{width:100%;height:300px;padding:12px 14px;resize:vertical;font-family:monospace;font-size:14px}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:9px 18px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
+button:hover:not(:disabled){background:var(--g);color:#000}
+button.p{background:var(--g);color:#000}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ok:disabled{opacity:1;background:var(--g);color:#000}
+button.bad:disabled{opacity:1;background:linear-gradient(#2a0a14,#2a0a14) padding-box,#ff4d6d border-box}
+:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+[hidden]{display:none!important}
+#opts{display:grid;gap:10px;margin-top:16px}
+#opts button{text-align:left;width:100%}
+#qt{font-size:1.4rem;font-weight:800;line-height:1.3}
+#fb{min-height:1.5em;margin:14px 0 0}
+#err{margin:10px 0 0;color:#ff8fa3}
+.miss{margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Quiz Maker</h1>
+
+<section id="setup">
+  <p class="lead">Write each question on its own line, then its answers starting with - and mark the right one with * instead. Leave a blank line between questions. Your quiz is saved in this browser.</p>
+  <textarea id="src" aria-label="Quiz questions" spellcheck="false"></textarea>
+  <div class="row">
+    <label><input type="checkbox" id="shq" checked> Shuffle questions</label>
+    <label><input type="checkbox" id="sha" checked> Shuffle answers</label>
+    <button class="p" id="go">Start quiz</button>
+  </div>
+  <p id="err"></p>
+</section>
+
+<section id="play" hidden>
+  <p class="lead" id="prog"></p>
+  <div class="box" style="padding:20px"><div id="qt"></div><div id="opts"></div></div>
+  <p id="fb" class="lead"></p>
+  <div class="row"><button class="p" id="next" hidden>Next question</button><button id="quit">Edit quiz</button></div>
+</section>
+
+<section id="done" hidden>
+  <div class="box" style="padding:24px;font-size:1.4rem;font-weight:800" id="score"></div>
+  <div id="review" style="margin-top:18px"></div>
+  <div class="row"><button class="p" id="retake">Retake quiz</button><button id="back">Edit quiz</button></div>
+</section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KEY='quiz-maker-text',qs=[],i=0,right=0,wrong=[],locked=false;
+var SAMPLE='What is the largest planet in our solar system?\\n- Saturn\\n* Jupiter\\n- Neptune\\n\\nWhich of these is a prime number?\\n- 9\\n- 15\\n* 13\\n- 21';
+try{$('src').value=localStorage.getItem(KEY)||''}catch(e){}
+if(!('src').value)('src').value=SAMPLE;
+
+function show(s){['setup','play','done'].forEach(function(x){$(x).hidden=x!==s})}
+function shuffle(a){for(var n=a.length-1;n>0;n--){var j=Math.floor(Math.random()*(n+1)),t=a[n];a[n]=a[j];a[j]=t}return a}
+function parse(){
+  var out=[],err='';
+  $('src').value.replace(/\\r/g,'').split(/\\n\\s*\\n/).forEach(function(b,n){
+    b=b.trim();if(!b)return;
+    var ls=b.split('\\n').map(function(s){return s.trim()}).filter(Boolean),q=ls.shift(),opts=[],marks=0;
+    ls.forEach(function(l){
+      var m=l.match(/^([-*])\\s*(.+)$/);
+      if(m){opts.push({t:m[2],ok:m[1]==='*'});if(m[1]==='*')marks++}
+    });
+    if(opts.length<2||marks!==1){err=err||'Question '+(out.length+1)+' ("'+q.slice(0,40)+'") needs at least two answers and exactly one marked with *.';return}
+    out.push({q:q,o:opts});
+  });
+  return {qs:out,err:err};
+}
+function draw(){
+  var q=qs[i];locked=false;
+  $('prog').textContent='Question '+(i+1)+' of '+qs.length;
+  ('qt').textContent=q.q;('fb').textContent='';$('next').hidden=true;
+  var box=$('opts');box.innerHTML='';
+  q.o.forEach(function(o,k){
+    var b=document.createElement('button');b.textContent=o.t;
+    b.onclick=function(){pick(k)};box.appendChild(b);
+  });
+}
+function pick(k){
+  if(locked)return;locked=true;
+  var q=qs[i],bs=$('opts').children;
+  for(var n=0;n<bs.length;n++){
+    bs[n].disabled=true;
+    if(q.o[n].ok)bs[n].className='ok';
+  }
+  if(q.o[k].ok){right++;$('fb').textContent='Correct.'}
+  else{bs[k].className='bad';wrong.push(q);$('fb').textContent='Not quite. The right answer is highlighted.'}
+  ('next').hidden=false;('next').textContent=i+1<qs.length?'Next question':'See results';
+  $('next').focus();
+}
+function finish(){
+  $('score').textContent='You scored '+right+' out of '+qs.length+'.';
+  var r=$('review');r.innerHTML='';
+  if(wrong.length){
+    var h=document.createElement('p');h.className='lead';h.textContent='Questions to review:';r.appendChild(h);
+    wrong.forEach(function(q){
+      var d=document.createElement('p');d.className='miss';
+      var ans=q.o.filter(function(o){return o.ok})[0].t;
+      d.textContent=q.q+' Answer: '+ans;r.appendChild(d);
+    });
+  }
+  show('done');
+}
+function start(){
+  var p=parse();
+  if(!p.qs.length){$('err').textContent=p.err||'No questions found. Add a question line followed by answers.';return false}
+  $('err').textContent=p.err;
+  try{localStorage.setItem(KEY,$('src').value)}catch(e){}
+  qs=p.qs;if($('shq').checked)shuffle(qs);
+  if($('sha').checked)qs.forEach(function(q){shuffle(q.o)});
+  i=0;right=0;wrong=[];draw();show('play');return true;
+}
+$('go').onclick=start;
+$('retake').onclick=start;
+$('next').onclick=function(){i++;if(i<qs.length)draw();else finish()};
+$('quit').onclick=function(){show('setup')};
+$('back').onclick=function(){show('setup')};
+})();
+<\/script>
+</body>
+</html>`
+    },
+    {
+      title: "QR Code Generator",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 8px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mu);margin:0 0 20px}
+.box,textarea,select{background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box;border:2px solid transparent;border-radius:14px;color:var(--ink);font:inherit}
+.box{padding:18px;margin-bottom:16px}
+textarea{width:100%;height:90px;padding:10px 14px;resize:vertical;margin-top:6px}
+select{padding:6px 10px;border-radius:10px}
+input[type=color]{width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer;vertical-align:middle}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:#000;padding:9px 18px;background:var(--g)}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:14px}
+#wrap{text-align:center}
+#out{display:inline-block;padding:20px;border-radius:10px;min-width:60px;min-height:60px}
+#out img,#out canvas{max-width:100%;height:auto}
+#msg{margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>QR Code Generator</h1>
+<p class="lead">Type a link or any text and the code updates as you go. Everything happens in your browser.</p>
+
+<div class="box">
+  <label for="t">Text or link</label>
+  <textarea id="t" spellcheck="false" placeholder="https://example.com"></textarea>
+  <div class="row">
+    <label>Size <select id="sz"><option value="200">Small</option><option value="300" selected>Medium</option><option value="480">Large</option></select></label>
+    <label>Error correction <select id="ec"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select></label>
+  </div>
+  <div class="row">
+    <label>Code color <input type="color" id="fg" value="#000000"></label>
+    <label>Background <input type="color" id="bg" value="#ffffff"></label>
+  </div>
+</div>
+
+<div class="box" id="wrap">
+  <div id="out" aria-label="QR code"></div>
+  <p class="lead" id="msg"></p>
+</div>
+<button id="dl" disabled>Download PNG</button>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function gen(){
+  var t=('t').value.trim(),o=('out');
+  o.innerHTML='';$('dl').disabled=true;
+  if(!t){o.style.background='transparent';$('msg').textContent='Type something above to make a code.';return}
+  if(typeof QRCode==='undefined'){$('msg').textContent='The QR library did not load. Check your internet connection and reload.';return}
+  var s=+$('sz').value;
+  o.style.background=$('bg').value;
+  try{
+    new QRCode(o,{text:unescape(encodeURIComponent(t)),width:s,height:s,colorDark:('fg').value,colorLight:('bg').value,correctLevel:QRCode.CorrectLevel[$('ec').value]});
+    $('msg').textContent='Scan it with your phone camera to test it. Dark code on a light background scans best.';
+    $('dl').disabled=false;
+  }catch(e){
+    o.innerHTML='';o.style.background='transparent';
+    $('msg').textContent='That is too much text for a QR code. Shorten it or lower the error correction.';
+  }
+}
+['input','change'].forEach(function(ev){
+  ['t','sz','ec','fg','bg'].forEach(function(id){$(id).addEventListener(ev,gen)});
+});
+$('dl').onclick=function(){
+  var c=$('out').querySelector('canvas');if(!c)return;
+  var p=24,n=document.createElement('canvas');
+  n.width=c.width+p*2;n.height=c.height+p*2;
+  var x=n.getContext('2d');x.fillStyle=$('bg').value;x.fillRect(0,0,n.width,n.height);x.drawImage(c,p,p);
+  var a=document.createElement('a');a.href=n.toDataURL('image/png');a.download='qr-code.png';
+  document.body.appendChild(a);a.click();a.remove();
+};
+gen();
+})();
+<\/script>
+</body>
+</html>`
+    },
+    {
+      title: "Minesweeper",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minesweeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 12px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;color:var(--mu);margin-bottom:12px}
+.bar b{color:var(--ink)}
+select{font:inherit;color:var(--ink);background:var(--sf);border:2px solid #2a2a3d;border-radius:10px;padding:6px 10px}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 16px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
+button:hover{background:var(--g);color:#000}
+button[aria-pressed="true"]{background:var(--g);color:#000}
+:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+#grid{display:inline-grid;gap:2px;padding:8px;border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box;max-width:100%;overflow:auto}
+#grid button{padding:0;border-radius:5px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#171725,#171725) padding-box,var(--g) border-box;border-width:1px;color:var(--ink)}
+#grid button:hover{background:linear-gradient(#22223a,#22223a) padding-box,var(--g) border-box;color:var(--ink)}
+#grid button.o{background:#08080e;border-color:#1c1c2c;cursor:default}
+#grid button.f{color:#ff00ff}
+#grid button.m,#grid button.w{background:#2a0a14;border-color:#ff4d6d;color:#ff8fa3}
+#grid button.boom{background:#ff4d6d;border-color:#ff4d6d;color:#000}
+#msg{color:var(--mu);min-height:3em;margin:14px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Minesweeper</h1>
+<div class="bar">
+  <span>Mines left <b id="ml">0</b></span>
+  <span>Time <b id="tm">0</b></span>
+  <label>Level <select id="lv"><option value="b">Beginner</option><option value="i">Intermediate</option><option value="e">Expert</option></select></label>
+</div>
+<div class="row"><button id="ng">New game</button><button id="fm" aria-pressed="false">Flag mode: off</button></div>
+<div id="grid" role="grid" aria-label="Minesweeper board"></div>
+<p id="msg"></p>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var LV={b:[9,9,10],i:[16,16,40],e:[16,30,99]};
+var NC=['','#00ffff','#4de1ff','#80b3ff','#b380ff','#e066ff','#ff4dd2','#ff80b3','#ffffff'];
+var R,Cn,M,mine,adj,opn,flg,els,started,over,lost,left,secs,timer,flagMode=false,sz;
+function say(t){$('msg').textContent=t}
+function ui(){('ml').textContent=left;('tm').textContent=secs}
+function nb(i){
+  var r=Math.floor(i/Cn),c=i%Cn,o=[];
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    var a=r+dr,b=c+dc;
+    if(a>=0&&b>=0&&a<R&&b<Cn)o.push(a*Cn+b);
+  }
+  return o;
+}
+function newGame(){
+  var l=LV[$('lv').value];R=l[0];Cn=l[1];M=l[2];
+  var n=R*Cn;
+  mine=new Array(n).fill(false);adj=new Array(n).fill(0);opn=new Array(n).fill(false);flg=new Array(n).fill(false);
+  started=false;over=false;lost=false;left=M;secs=0;clearInterval(timer);
+  sz=Math.max(20,Math.min(38,Math.floor((Math.min(window.innerWidth,900)-48)/Cn)));
+  var g=$('grid');g.innerHTML='';
+  g.style.gridTemplateColumns='repeat('+Cn+','+sz+'px)';g.style.fontSize=Math.round(sz*.55)+'px';
+  els=[];
+  for(var i=0;i<n;i++){
+    var b=document.createElement('button');b.type='button';b.dataset.i=i;
+    b.style.width=sz+'px';b.style.height=sz+'px';g.appendChild(b);els.push(b);
+  }
+  say('Click a square to start. Right-click, or turn on Flag mode, to place flags.');
+  draw();ui();
+}
+function place(first){
+  var ban={};ban[first]=1;nb(first).forEach(function(j){ban[j]=1});
+  var cand=[];for(var i=0;i<R*Cn;i++)if(!ban[i])cand.push(i);
+  for(var k=cand.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=cand[k];cand[k]=cand[j];cand[j]=t}
+  for(var m=0;m<M;m++)mine[cand[m]]=true;
+  for(var q=0;q<R*Cn;q++)adj[q]=nb(q).filter(function(j){return mine[j]}).length;
+}
+function reveal(i){
+  var st=[i];
+  while(st.length){
+    var k=st.pop();
+    if(opn[k]||flg[k])continue;
+    opn[k]=true;
+    if(!mine[k]&&adj[k]===0)nb(k).forEach(function(j){if(!opn[j]&&!flg[j])st.push(j)});
+  }
+}
+function lose(i){
+  over=true;lost=true;clearInterval(timer);
+  els[i].dataset.boom='1';
+  say('Boom. You hit a mine. Press New game to try again.');
+}
+function checkWin(){
+  var o=0;for(var i=0;i<opn.length;i++)if(opn[i])o++;
+  if(o===R*Cn-M){
+    over=true;clearInterval(timer);
+    for(var k=0;k<mine.length;k++)if(mine[k])flg[k]=true;
+    left=0;say('You cleared the board in '+secs+' seconds.');
+  }
+}
+function toggleFlag(i){
+  if(over||opn[i])return;
+  flg[i]=!flg[i];left+=flg[i]?-1:1;draw();ui();
+}
+function click(i){
+  if(over)return;
+  if(flagMode){toggleFlag(i);return}
+  if(flg[i])return;
+  if(opn[i]){
+    if(adj[i]>0){
+      var fl=nb(i).filter(function(j){return flg[j]}).length,boom=-1;
+      if(fl===adj[i]){
+        nb(i).forEach(function(j){if(!opn[j]&&!flg[j]){if(mine[j])boom=j;else reveal(j)}});
+        if(boom>=0)lose(boom);else checkWin();
+        draw();ui();
+      }
+    }
+    return;
+  }
+  if(!started){
+    started=true;place(i);
+    timer=setInterval(function(){secs++;ui()},1000);
+  }
+  if(mine[i]){lose(i)}else{reveal(i);checkWin()}
+  draw();ui();
+}
+function draw(){
+  for(var i=0;i<els.length;i++){
+    var b=els[i],t='',cls='',col='';
+    if(opn[i]){cls='o';if(mine[i])t='\\u25CF';else if(adj[i]){t=adj[i];col=NC[adj[i]]}}
+    else if(flg[i]){cls=(lost&&!mine[i])?'w':'f';t=(lost&&!mine[i])?'\\u2715':'\\u2691'}
+    else if(lost&&mine[i]){cls='m';t='\\u25CF'}
+    if(b.dataset.boom)cls='boom',t='\\u25CF';
+    b.className=cls;b.textContent=t;b.style.color=col;
+  }
+}
+$('grid').addEventListener('click',function(e){var b=e.target.closest('button');if(b)click(+b.dataset.i)});
+$('grid').addEventListener('contextmenu',function(e){e.preventDefault();var b=e.target.closest('button');if(b)toggleFlag(+b.dataset.i)});
+$('ng').onclick=newGame;
+$('lv').onchange=newGame;
+$('fm').onclick=function(){
+  flagMode=!flagMode;
+  this.setAttribute('aria-pressed',flagMode);
+  this.textContent='Flag mode: '+(flagMode?'on':'off');
+};
+newGame();
+})();
+<\/script>
+</body>
+</html>`
+    },
+    {
+      title: "Tetris",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tetris</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:16px 16px 32px;text-align:center}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 10px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.game{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.frame,.box{border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box}
+#b{display:block;height:min(600px,56vh);width:auto;max-width:60vw;touch-action:none}
+.side{display:grid;gap:10px;width:132px}
+.box{padding:8px 10px;color:var(--mu);font-size:.9rem}
+.box b{display:block;color:var(--ink);font-size:1.3rem}
+#n{display:block;margin:4px auto 0}
+#msg{color:var(--mu);min-height:1.5em;margin:10px 0}
+.pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 14px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box;touch-action:manipulation}
+button:hover{background:var(--g);color:#000}
+:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tetris</h1>
+<div class="game">
+  <div class="frame"><canvas id="b" width="300" height="600" aria-label="Tetris board"></canvas></div>
+  <div class="side">
+    <div class="box">Next<canvas id="n" width="96" height="96"></canvas></div>
+    <div class="box">Score<b id="sc">0</b></div>
+    <div class="box">Lines<b id="ln">0</b></div>
+    <div class="box">Level<b id="lv">1</b></div>
+    <div class="box">Best<b id="hi">0</b></div>
+    <button id="ps">Pause</button>
+    <button id="rs">Restart</button>
+  </div>
+</div>
+<p id="msg">Arrows move and rotate, Space drops, P pauses.</p>
+<div class="pad">
+  <button data-a="l">Left</button><button data-a="r">Right</button><button data-a="t">Rotate</button><button data-a="d">Down</button><button data-a="h">Drop</button>
+</div>
+</main>
+<script>
+(function(){
+var W=10,H=20,C=30,$=function(i){return document.getElementById(i)};
+var x=$('b').getContext('2d'),nc=$('n').getContext('2d');
+var SH=[[[1,1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1],[1,1]],[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]];
+var COL=['#00ffff','#33ccff','#6699ff','#9966ff','#cc33ff','#ff00ff','#ff66cc'];
+var board,cur,nxt,score,lines,level,over,running,acc=0,last=0,best=0,bag=[];
+try{best=+localStorage.getItem('tetris-best')||0}catch(e){}
+function pick(){
+  if(!bag.length){bag=[0,1,2,3,4,5,6];for(var i=6;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=bag[i];bag[i]=bag[j];bag[j]=t}}
+  return bag.pop();
+}
+function mk(k){var m=SH[k].map(function(r){return r.slice()});return{k:k,m:m,x:Math.floor((W-m[0].length)/2),y:0}}
+function rot(m){return m[0].map(function(_,i){return m.map(function(r){return r[i]}).reverse()})}
+function hit(m,px,py){
+  for(var r=0;r<m.length;r++)for(var c=0;c<m[r].length;c++){
+    if(!m[r][c])continue;
+    var X=px+c,Y=py+r;
+    if(X<0||X>=W||Y>=H)return true;
+    if(Y>=0&&board[Y][X])return true;
+  }
+  return false;
+}
+function say(t){$('msg').textContent=t}
+function ui(){$('sc').textContent=score;$('ln').textContent=lines;$('lv').textContent=level;$('hi').textContent=best}
+function speed(){return Math.max(90,800-(level-1)*70)}
+function spawn(){
+  cur=nxt;nxt=mk(pick());
+  if(hit(cur.m,cur.x,cur.y)){
+    over=true;running=false;
+    if(score>best){best=score;try{localStorage.setItem('tetris-best',best)}catch(e){}}
+    ui();say('Game over. Press Enter or Restart to play again.');
+  }
+}
+function reset(){
+  board=[];for(var r=0;r<H;r++)board.push(new Array(W).fill(0));
+  score=0;lines=0;level=1;over=false;running=true;acc=0;bag=[];
+  nxt=mk(pick());spawn();ui();say('Arrows move and rotate, Space drops, P pauses.');
+}
+function lock(){
+  cur.m.forEach(function(row,r){row.forEach(function(v,c){if(v&&cur.y+r>=0)board[cur.y+r][cur.x+c]=cur.k+1})});
+  var n=0;
+  for(var r=H-1;r>=0;r--){
+    if(board[r].every(Boolean)){board.splice(r,1);board.unshift(new Array(W).fill(0));n++;r++}
+  }
+  if(n){score+=[0,100,300,500,800][n]*level;lines+=n;level=1+Math.floor(lines/10)}
+  spawn();ui();
+}
+function step(){if(!hit(cur.m,cur.x,cur.y+1))cur.y++;else lock()}
+function act(a){
+  if(over){return}
+  if(!running&&a!=='p')return;
+  if(a==='l'){if(!hit(cur.m,cur.x-1,cur.y))cur.x--}
+  else if(a==='r'){if(!hit(cur.m,cur.x+1,cur.y))cur.x++}
+  else if(a==='d'){if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;score++;ui()}else lock();acc=0}
+  else if(a==='t'){
+    var nm=rot(cur.m),ks=[0,-1,1,-2,2];
+    for(var i=0;i<ks.length;i++)if(!hit(nm,cur.x+ks[i],cur.y)){cur.m=nm;cur.x+=ks[i];break}
+  }
+  else if(a==='h'){var d=0;while(!hit(cur.m,cur.x,cur.y+1)){cur.y++;d++}score+=2*d;lock();acc=0}
+}
+function pause(){
+  if(over)return;
+  running=!running;
+  $('ps').textContent=running?'Pause':'Resume';
+  say(running?'Arrows move and rotate, Space drops, P pauses.':'Paused. Press P or Resume to continue.');
+}
+function cell(ctx,r,c,k,s){ctx.fillStyle=COL[k];ctx.fillRect(c*s+1,r*s+1,s-2,s-2)}
+function draw(){
+  x.fillStyle='#0d0d16';x.fillRect(0,0,W*C,H*C);
+  x.strokeStyle='rgba(255,255,255,.04)';
+  for(var i=1;i<W;i++){x.beginPath();x.moveTo(i*C,0);x.lineTo(i*C,H*C);x.stroke()}
+  for(var j=1;j<H;j++){x.beginPath();x.moveTo(0,j*C);x.lineTo(W*C,j*C);x.stroke()}
+  for(var r=0;r<H;r++)for(var c=0;c<W;c++)if(board[r][c])cell(x,r,c,board[r][c]-1,C);
+  if(!over){
+    var gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;
+    x.strokeStyle=COL[cur.k];x.lineWidth=2;
+    cur.m.forEach(function(row,r){row.forEach(function(v,c){if(v)x.strokeRect((cur.x+c)*C+2,(gy+r)*C+2,C-4,C-4)})});
+    x.lineWidth=1;
+    cur.m.forEach(function(row,r){row.forEach(function(v,c){if(v)cell(x,cur.y+r,cur.x+c,cur.k,C)})});
+  }
+  nc.fillStyle='#0d0d16';nc.fillRect(0,0,96,96);
+  var m=nxt.m,ox=(96-m[0].length*24)/2,oy=(96-m.length*24)/2;
+  m.forEach(function(row,r){row.forEach(function(v,c){if(v){nc.fillStyle=COL[nxt.k];nc.fillRect(ox+c*24+1,oy+r*24+1,22,22)}})});
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  var dt=t-last;last=t;
+  if(running){acc+=Math.min(dt,100);if(acc>=speed()){acc=0;step()}}
+  draw();
+}
+document.addEventListener('keydown',function(e){
+  var m={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'t',x:'t',X:'t',' ':'h',p:'p',P:'p'};
+  if(e.key==='Enter'&&over){reset();return}
+  if(m[e.key]){e.preventDefault();if(m[e.key]==='p')pause();else act(m[e.key])}
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-a]'),function(b){
+  b.addEventListener('pointerdown',function(e){e.preventDefault();act(b.dataset.a)});
+});
+$('ps').onclick=pause;
+$('rs').onclick=function(){$('ps').textContent='Pause';reset()};
+reset();
+requestAnimationFrame(loop);
+})();
+<\/script>
+</body>
+</html>`
+    },
+    {
+      title: "Snake",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;text-align:center}
+h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 12px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{display:flex;justify-content:center;gap:28px;color:var(--mu);margin-bottom:10px}
+.bar b{color:var(--ink)}
+canvas{width:min(400px,92vw);height:auto;border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box;touch-action:none}
+#msg{color:var(--mu);min-height:3em;margin:10px 0}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:9px 18px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
+button:hover{background:var(--g);color:#000}
+:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Snake</h1>
+<div class="bar"><span>Score <b id="sc">0</b></span><span>Best <b id="hi">0</b></span></div>
+<canvas id="c" width="400" height="400" aria-label="Snake game board"></canvas>
+<p id="msg"></p>
+<button id="rs">Restart</button>
+</main>
+<script>
+(function(){
+var N=20,S=20,$=function(i){return document.getElementById(i)};
+var x=$('c').getContext('2d');
+var snake,dir,nd,food,score,best=0,timer=null,state='ready';
+try{best=+localStorage.getItem('snake-best')||0}catch(e){}
+function rnd(n){return Math.floor(Math.random()*n)}
+function place(){do{food={x:rnd(N),y:rnd(N)}}while(snake.some(function(s){return s.x===food.x&&s.y===food.y}))}
+function say(t){$('msg').textContent=t}
+function ui(){('sc').textContent=score;('hi').textContent=best}
+function delay(){return Math.max(55,130-score*3)}
+function run(){clearInterval(timer);timer=setInterval(tick,delay())}
+function reset(){
+  clearInterval(timer);
+  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nd=dir;score=0;state='ready';
+  place();ui();draw();say('Press an arrow key, WASD or swipe to start. Space pauses.');
+}
+function end(){
+  clearInterval(timer);state='over';
+  if(score>best){best=score;try{localStorage.setItem('snake-best',best)}catch(e){}}
+  ui();draw();say('Game over. Press Enter or Restart to play again.');
+}
+function tick(){
+  dir=nd;
+  var h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  var hit=h.x<0||h.y<0||h.x>=N||h.y>=N;
+  if(!hit)for(var i=0;i<snake.length-1;i++)if(snake[i].x===h.x&&snake[i].y===h.y){hit=true;break}
+  if(hit){end();return}
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){score++;place();run();ui()}else snake.pop();
+  draw();
+}
+function setDir(dx,dy){
+  if(state==='over'||state==='pause')return;
+  if(dx===-dir.x&&dy===-dir.y)return;
+  nd={x:dx,y:dy};
+  if(state==='ready'){state='run';say('');run()}
+}
+function pause(){
+  if(state==='run'){state='pause';clearInterval(timer);say('Paused. Press Space to continue.')}
+  else if(state==='pause'){state='run';say('');run()}
+}
+function draw(){
+  x.fillStyle='#0d0d16';x.fillRect(0,0,400,400);
+  x.fillStyle='#ff00ff';x.shadowColor='#ff00ff';x.shadowBlur=14;
+  x.fillRect(food.x*S+3,food.y*S+3,S-6,S-6);x.shadowBlur=0;
+  snake.forEach(function(s,i){
+    var t=snake.length>1?i/(snake.length-1):0;
+    x.fillStyle='rgb('+Math.round(255*t)+','+Math.round(255*(1-t))+',255)';
+    x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);
+  });
+}
+document.addEventListener('keydown',function(e){
+  var k=e.key,m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+  if(m[k]){e.preventDefault();setDir(m[k][0],m[k][1])}
+  else if(k===' '){e.preventDefault();pause()}
+  else if(k==='Enter'&&state==='over')reset();
+});
+var tx=0,ty=0,c=$('c');
+c.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;e.preventDefault()},{passive:false});
+c.addEventListener('touchend',function(e){
+  var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  if(Math.abs(dx)>Math.abs(dy))setDir(dx>0?1:-1,0);else setDir(0,dy>0?1:-1);
+});
+$('rs').onclick=reset;
+reset();
+})();
+<\/script>
+</body>
+</html>`
+    },
+    // Link buttons: replace PASTE_ADDRESS_HERE with the web address. These open in a new tab.
+    { title: "TV Shows", url: "https://docs.google.com/document/d/13zQ6croUWdTY-mhxgVVjuCP_0pIVL7OzmbrugodNrbA/edit?tab=t.0" },
+    { title: "Movies",   url: "https://docs.google.com/document/d/1AdiwK4G1f-QL8YXx0tFduYCHW470JGt_TL8quke4hh8/edit?tab=t.0" },
+{
+      title: "GN-Math",
+      embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gn-math | Games, Tools &amp; More</title>
+<style>
+  :root {
+    --teal: rgb(0, 255, 255);
+    --magenta: rgb(255, 0, 255);
+    --grad: linear-gradient(90deg, rgb(0, 255, 255), rgb(255, 0, 255));
+    --bg: #07070d;
+    --panel: #11111c;
+    --panel2: #181826;
+    --text: #e8eaf2;
+    --muted: #8a8fa6;
+    --line: rgba(255, 255, 255, .1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body::before { /* soft gradient glow */
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .12;
+    background: var(--grad); filter: blur(120px); transform: scale(.6, .35) translateY(-80%);
+  }
+  .gtext { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  main { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; overflow: auto; padding: 28px; }
+  .view.active { display: block; }
+
+  /* Home */
+  #home { text-align: center; padding-top: 12vh; }
+  #home h1 { font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: -2px; }
+  #home p { color: var(--muted); margin: 8px 0 28px; }
+  .bar {
+    display: flex; align-items: center; max-width: 560px; margin: 0 auto;
+    border-radius: 14px; padding: 2px; background: var(--grad);
+  }
+  .bar input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: var(--panel);
+    color: var(--text); padding: 14px 16px; font-size: 1rem; border-radius: 12px 0 0 12px;
+  }
+  .bar button {
+    border: 0; background: var(--panel); color: var(--text); font-size: 1.1rem;
+    padding: 0 18px; align-self: stretch; cursor: pointer; border-radius: 0 12px 12px 0;
+  }
+  .bar button:hover { background: var(--panel2); }
+  .quick { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+  .chip, .btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    padding: 9px 16px; border-radius: 999px; cursor: pointer; font-size: .9rem;
+    transition: border-color .15s, transform .15s;
+  }
+  .chip:hover, .btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+
+  /* Games */
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .tools input, .tools select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; font-size: .95rem; outline: 0;
+  }
+  .tools input { flex: 1; min-width: 180px; }
+  .tools input:focus, .tools select:focus { border-color: var(--teal); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .tile {
+    position: relative; background: var(--panel); border-radius: 14px; padding: 18px;
+    min-height: 120px; cursor: pointer; display: flex; flex-direction: column;
+    justify-content: flex-end; border: 1px solid var(--line); overflow: hidden;
+    transition: transform .15s;
+  }
+  .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--grad); }
+  .tile:hover { transform: translateY(-3px); border-color: rgba(0, 255, 255, .5); }
+  .tile b { font-size: 1.05rem; }
+  .tile small { color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+  .empty { color: var(--muted); grid-column: 1 / -1; text-align: center; padding: 40px 0; }
+
+  /* Player + Browser shared */
+  .frame-wrap { display: flex; flex-direction: column; height: 100%; }
+  .frame-wrap iframe { flex: 1; border: 1px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+  .frame-bar { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .frame-bar .title { flex: 1; font-weight: 600; }
+  #browser .bar { max-width: none; flex: 1; margin: 0; }
+  #browser .bar input { border-radius: 10px 0 0 10px; padding: 10px 14px; }
+  #note { color: var(--muted); font-size: .8rem; margin-top: 8px; }
+
+  /* Drawing */
+  #draw .frame-bar input[type=range] { accent-color: var(--magenta); }
+  #draw input[type=color] { width: 38px; height: 34px; border: 0; background: none; padding: 0; }
+  canvas {
+    flex: 1; width: 100%; min-height: 0; border-radius: 12px; touch-action: none;
+    background: #0d0d16; border: 1px solid var(--line); cursor: crosshair;
+  }
+
+  /* Taskbar */
+  footer {
+    display: flex; align-items: center; gap: 6px; padding: 8px 12px; position: relative;
+    background: rgba(17, 17, 28, .95); border-top: 1px solid var(--line);
+  }
+  footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--grad); }
+  .logo { font-weight: 800; padding: 0 10px; font-size: 1.1rem; }
+  .app {
+    display: flex; align-items: center; gap: 6px; background: none; color: var(--muted);
+    border: 0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: .9rem;
+  }
+  .app:hover { background: var(--panel2); color: var(--text); }
+  .app.active { background: var(--panel2); color: var(--text); box-shadow: inset 0 -2px 0 var(--teal); }
+  #clock { margin-left: auto; color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }
+  @media (max-width: 640px) { .app span { display: none; } #clock { display: none; } .view { padding: 16px; } }
+
+  /* ---------- Extra polish ---------- */
+  body::before { display: none; }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(60% 40% at 0% 0%, rgba(0,255,255,.16), transparent 70%),
+      radial-gradient(60% 40% at 100% 100%, rgba(255,0,255,.16), transparent 70%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px;
+    animation: drift 14s linear infinite;
+  }
+  @keyframes drift { to { background-position: 0 0, 0 0, 0 44px, 44px 0; } }
+  main, footer { position: relative; z-index: 1; }
+  #home h1 {
+    font-weight: 800;
+    filter: drop-shadow(0 0 16px rgba(0,255,255,.45)) drop-shadow(0 0 32px rgba(255,0,255,.35));
+    animation: pulse 3.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { filter: drop-shadow(0 0 24px rgba(0,255,255,.7)) drop-shadow(0 0 48px rgba(255,0,255,.55)); } }
+  .bar { box-shadow: 0 0 24px rgba(0,255,255,.18), 0 0 34px rgba(255,0,255,.14); }
+  .chip:hover, .btn:hover { box-shadow: 0 0 14px rgba(0,255,255,.35); }
+  .tile { background: linear-gradient(160deg, rgba(24,24,38,.9), rgba(14,14,24,.9)); }
+  .tile:hover { box-shadow: 0 0 22px rgba(0,255,255,.25), 0 0 30px rgba(255,0,255,.2); border-color: transparent; }
+  footer { background: rgba(12,12,22,.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .app.active { box-shadow: none; position: relative; }
+  .app.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--grad); }
+  .logo { font-size: 1.3rem; letter-spacing: -1px; filter: drop-shadow(0 0 8px rgba(0,255,255,.5)); }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--grad); border-radius: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<main>
+  <!-- HOME -->
+  <section class="view active" id="home">
+    <h1 class="gtext">gn-math</h1>
+    <p>Browse <a href="#" data-go="games" class="gtext">games</a>, doodle in <a href="#" data-go="draw" class="gtext">drawing</a>, or open the browser.</p>
+    <form class="bar" id="homeForm">
+      <input id="homeInput" placeholder="Search the web or enter a URL" autocomplete="off" autocapitalize="none" required>
+      <button aria-label="Go">↗</button>
+    </form>
+    <div class="quick">
+      <button class="chip" data-url="https://www.youtube.com">YouTube</button>
+      <button class="chip" data-url="https://www.reddit.com">Reddit</button>
+      <button class="chip" data-url="https://www.wikipedia.org">Wikipedia</button>
+      <button class="chip" data-url="https://discord.com">Discord</button>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="view" id="games">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search games…" aria-label="Search games">
+      <select id="sort" aria-label="Sort"><option value="name">Sort: Name</option><option value="tag">Sort: Tag</option></select>
+      <select id="tag" aria-label="Filter by tag"><option value="all">All tags</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- PLAYER -->
+  <section class="view" id="player">
+    <div class="frame-wrap">
+      <div class="frame-bar">
+        <button class="btn" data-go="games">← Back</button>
+        <span class="title gtext" id="playerTitle"></span>
+        <button class="btn" id="playerOpen">Open in new tab</button>
+      </div>
+      <iframe id="playerFrame" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <!-- DRAWING -->
+  <section class="view" id="draw">
+    <div class="frame-wrap">
+      <div class="frame-bar">
+        <input type="color" id="color" value="#00ffff" aria-label="Color">
+        <input type="range" id="size" min="1" max="40" value="4" aria-label="Brush size">
+        <button class="btn" id="rainbow">Gradient brush: off</button>
+        <button class="btn" id="clear">Clear</button>
+        <button class="btn" id="save">Save PNG</button>
+      </div>
+      <canvas id="canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- BROWSER -->
+  <section class="view" id="browser">
+    <div class="frame-wrap">
+      <div class="frame-bar">
+        <button class="btn" id="bBack" title="Back">←</button>
+        <form class="bar" id="bForm">
+          <input id="bInput" placeholder="Enter a URL" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button aria-label="Go">↗</button>
+        </form>
+        <button class="btn" id="bOpen">New tab</button>
+      </div>
+      <iframe id="bFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <p id="note">Many sites (Google, YouTube, etc.) refuse to load inside frames. If a page stays blank, use “New tab”.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="logo gtext" data-go="home" aria-label="gn-math home" style="background:var(--grad);-webkit-background-clip:text;background-clip:text;border:0;cursor:pointer">gn</button>
+  <button class="app active" data-go="home">⌂ <span>Home</span></button>
+  <button class="app" data-go="games">🎮 <span>Games</span></button>
+  <button class="app" data-go="draw">🖌 <span>Drawing</span></button>
+  <button class="app" data-go="browser">🌐 <span>Browser</span></button>
+  <time id="clock"></time>
+</footer>
+
+<script>
+/* ---------- Edit this list to add your own games / links ---------- */
+const GAMES = [
+  { name: "Example Game",   tag: "port",     url: "https://example.com" },
+  { name: "Sample Emulator",tag: "emulator", url: "https://example.com" },
+  { name: "Quick Tool",     tag: "tools",    url: "https://example.com" },
+  { name: "Retro Classic",  tag: "nes",      url: "https://example.com" },
+  { name: "Flash Throwback",tag: "flash",    url: "https://example.com" },
+  { name: "Puzzle Pack",    tag: "port",     url: "https://example.com" }
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- Navigation ---------- */
+function show(id) {
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  $$(".app").forEach(a => a.classList.toggle("active", a.dataset.go === id || (id === "player" && a.dataset.go === "games")));
+  if (id === "draw") sizeCanvas();
+}
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { e.preventDefault(); show(go.dataset.go); }
+  const chip = e.target.closest("[data-url]");
+  if (chip) openInBrowser(chip.dataset.url);
+});
+
+/* ---------- Clock ---------- */
+const tick = () => { $("#clock").innerHTML = new Date().toLocaleTimeString() + "<br>" + new Date().toLocaleDateString(); };
+tick(); setInterval(tick, 1000);
+
+/* ---------- Games ---------- */
+const tags = [...new Set(GAMES.map(g => g.tag))].sort();
+tags.forEach(t => $("#tag").insertAdjacentHTML("beforeend", \`<option value="\${t}">\${t[0].toUpperCase() + t.slice(1)}</option>\`));
+
+function renderGames() {
+  const q = $("#q").value.toLowerCase(), tag = $("#tag").value, sort = $("#sort").value;
+  const list = GAMES
+    .filter(g => (tag === "all" || g.tag === tag) && g.name.toLowerCase().includes(q))
+    .sort((a, b) => a[sort].localeCompare(b[sort]));
+  const grid = $("#grid");
+  grid.innerHTML = "";
+  if (!list.length) { grid.innerHTML = '<p class="empty">No games found.</p>'; return; }
+  list.forEach(g => {
+    const t = document.createElement("div");
+    t.className = "tile";
+    t.innerHTML = \`<b></b><small></small>\`;
+    t.firstChild.textContent = g.name;
+    t.lastChild.textContent = g.tag;
+    t.onclick = () => play(g);
+    grid.appendChild(t);
+  });
+}
+["#q", "#sort", "#tag"].forEach(s => $(s).addEventListener("input", renderGames));
+renderGames();
+
+function play(g) {
+  $("#playerTitle").textContent = g.name;
+  $("#playerFrame").src = g.url;
+  $("#playerOpen").onclick = () => window.open(g.url, "_blank", "noopener");
+  show("player");
+}
+
+/* ---------- Browser ---------- */
+const history_ = [];
+function normalize(v) {
+  v = v.trim();
+  if (/^https?:\\/\\//i.test(v)) return v;
+  if (/^[^\\s]+\\.[a-z]{2,}(\\/.*)?$/i.test(v)) return "https://" + v;
+  return "https://duckduckgo.com/?q=" + encodeURIComponent(v);
+}
+function openInBrowser(v) {
+  const url = normalize(v);
+  history_.push(url);
+  $("#bInput").value = url;
+  $("#bFrame").src = url;
+  show("browser");
+}
+$("#homeForm").onsubmit = e => { e.preventDefault(); openInBrowser($("#homeInput").value); };
+$("#bForm").onsubmit    = e => { e.preventDefault(); openInBrowser($("#bInput").value); };
+$("#bOpen").onclick = () => $("#bInput").value && window.open(normalize($("#bInput").value), "_blank", "noopener");
+$("#bBack").onclick = () => {
+  history_.pop();
+  const prev = history_[history_.length - 1];
+  if (prev) { $("#bInput").value = prev; $("#bFrame").src = prev; }
+};
+
+/* ---------- Drawing ---------- */
+const cv = $("#canvas"), ctx = cv.getContext("2d");
+let drawing = false, last = null, rainbow = false;
+function sizeCanvas() {
+  const img = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
+  const r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  cv.width = r.width; cv.height = r.height;
+  if (img) ctx.putImageData(img, 0, 0);
+}
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function strokeColor(p) {
+  if (!rainbow) return $("#color").value;
+  const t = Math.max(0, Math.min(1, p.x / cv.width));
+  return \`rgb(\${Math.round(255 * t)}, \${Math.round(255 * (1 - t))}, 255)\`;
+}
+cv.addEventListener("pointerdown", e => { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  const p = pos(e);
+  ctx.strokeStyle = strokeColor(p); ctx.lineWidth = $("#size").value; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p;
+});
+["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => drawing = false));
+$("#clear").onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
+$("#rainbow").onclick = e => { rainbow = !rainbow; e.target.textContent = "Gradient brush: " + (rainbow ? "on" : "off"); };
+$("#save").onclick = () => {
+  const out = document.createElement("canvas");
+  out.width = cv.width; out.height = cv.height;
+  const c = out.getContext("2d");
+  c.fillStyle = "#0d0d16"; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
+  const a = document.createElement("a"); a.download = "drawing.png"; a.href = out.toDataURL(); a.click();
+};
+window.addEventListener("resize", () => $("#draw").classList.contains("active") && sizeCanvas());
+<\/script>
+</body>
+</html>
+`
+    },
+
+  ];
+
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  const q = document.getElementById("q");
+  const player = document.getElementById("player");
+  const pframe = document.getElementById("pframe");
+  const ptitle = document.getElementById("ptitle");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderGrid() {
+    const term = q.value.trim().toLowerCase();
+    const list = GAMES.map((g, i) => ({ g, i })).filter(x => x.g.title.toLowerCase().includes(term));
+    grid.innerHTML = list.map(x => x.g.url ? `
+      <a class="tile" href="${esc(x.g.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="name">${esc(x.g.title)}</div>
+      </a>` : `
+      <button type="button" class="tile" data-i="${x.i}">
+        <div class="name">${esc(x.g.title)}</div>
+      </button>`).join("");
+    empty.textContent = GAMES.length ? "Nothing matches that search. Try a different word." : "No games yet.";
+    empty.classList.toggle("show", list.length === 0);
+  }
+
+  function openGame(i) {
+    const g = GAMES[i];
+    ptitle.textContent = g.title;
+    pframe.srcdoc = g.embed;
+    player.classList.add("open");
+    document.getElementById("pclose").focus();
+  }
+  function closeGame() {
+    player.classList.remove("open");
+    pframe.srcdoc = "";
+  }
+
+  grid.addEventListener("click", e => {
+    const b = e.target.closest("button.tile");
+    if (b) openGame(Number(b.dataset.i));
+  });
+  document.getElementById("pclose").addEventListener("click", closeGame);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && player.classList.contains("open")) closeGame(); });
+  q.addEventListener("input", renderGrid);
+  renderGrid();
+
+
+</script>
+<script>
+(function () {
+  const CODE = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+  const SYM = { ArrowUp: "\u2191", ArrowDown: "\u2193", ArrowLeft: "\u2190", ArrowRight: "\u2192", " ": "\u2423" };
+  const INIT = "Enter the code to continue.";
+  const gate = document.getElementById("gate"), dots = document.getElementById("dots"),
+        msg = document.getElementById("gmsg"), entry = document.getElementById("entry"), kb = document.getElementById("kb");
+  let buf = [], bad = false, unlocked = false, badTimer;
+
+  // ---- keyboard layout (widths add up to 15 units per row) ----
+  const ch = (c, v, w) => ({ c, v, l: v.toUpperCase(), w: w || 1 });
+  const mod = (c, l, w) => ({ c, l, w, m: true });
+  const letters = s => s.split("").map(x => ch("Key" + x.toUpperCase(), x));
+  const rows = [
+    [ch("Backquote","`"), ...["1","2","3","4","5","6","7","8","9","0"].map(d => ch("Digit" + d, d)),
+     ch("Minus","-"), ch("Equal","="), { c: "Backspace", l: "\u232B", w: 2, bs: true, m: true }],
+    [mod("Tab","Tab",1.5), ...letters("qwertyuiop"), ch("BracketLeft","["), ch("BracketRight","]"), ch("Backslash","\\",1.5)],
+    [mod("CapsLock","Caps",1.75), ...letters("asdfghjkl"), ch("Semicolon",";"), ch("Quote","'"), mod("Enter","Enter",2.25)],
+    [mod("ShiftLeft","Shift",2.25), ...letters("zxcvbnm"), ch("Comma",","), ch("Period","."), ch("Slash","/"), mod("ShiftRight","Shift",2.75)],
+    [mod("ControlLeft","Ctrl",1.5), mod("AltLeft","Alt",1.5), { c: "Space", v: " ", l: "", w: 6, a: "Space" }, mod("AltRight","Alt",1.5), "arrows"]
+  ];
+  const els = {};
+  function keyEl(k) {
+    const b = document.createElement("button");
+    b.type = "button"; b.tabIndex = -1;
+    b.className = "k" + (k.m ? " mod" : "");
+    b.textContent = k.l; b.style.setProperty("--w", k.w || 1);
+    if (k.v !== undefined) b.dataset.v = k.v;
+    if (k.bs) b.dataset.bs = "1";
+    if (k.a) b.setAttribute("aria-label", k.a);
+    els[k.c] = b;
+    return b;
+  }
+  rows.forEach(r => {
+    const row = document.createElement("div"); row.className = "row";
+    r.forEach(k => {
+      if (k !== "arrows") return row.appendChild(keyEl(k));
+      const a = document.createElement("div"); a.className = "arrows";
+      const st = document.createElement("div"); st.className = "stack";
+      a.appendChild(keyEl({ c: "ArrowLeft", v: "ArrowLeft", l: SYM.ArrowLeft, a: "Left" }));
+      st.appendChild(keyEl({ c: "ArrowUp", v: "ArrowUp", l: SYM.ArrowUp, a: "Up" }));
+      st.appendChild(keyEl({ c: "ArrowDown", v: "ArrowDown", l: SYM.ArrowDown, a: "Down" }));
+      a.appendChild(st);
+      a.appendChild(keyEl({ c: "ArrowRight", v: "ArrowRight", l: SYM.ArrowRight, a: "Right" }));
+      row.appendChild(a);
+    });
+    kb.appendChild(row);
+  });
+  dots.innerHTML = CODE.map(() => "<i></i>").join("");
+
+  // ---- text box + progress ----
+  function render() {
+    entry.classList.toggle("bad", bad);
+    entry.textContent = "";
+    if (!buf.length) {
+      const p = document.createElement("span"); p.className = "ph"; p.textContent = "Type the code\u2026"; entry.appendChild(p);
+    }
+    buf.forEach(v => { const s = document.createElement("span"); s.textContent = SYM[v] || v.toUpperCase(); entry.appendChild(s); });
+    const c = document.createElement("span"); c.className = "caret"; entry.appendChild(c);
+    const ok = buf.length;
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i < ok));
+  }
+  function clearBad() { clearTimeout(badTimer); buf = []; bad = false; msg.textContent = INIT; }
+  function back() {
+    if (unlocked || !buf.length) return;
+    clearTimeout(badTimer); buf.pop(); bad = false; msg.textContent = INIT; render();
+  }
+  function unlock() {
+    unlocked = true;
+    document.body.classList.remove("locked");
+    gate.classList.add("open");
+    setTimeout(() => gate.remove(), 600);
+  }
+  function press(v) {
+    if (unlocked) return;
+    if (bad) clearBad();
+    buf.push(v);
+    render();
+    if (buf.length < CODE.length) return;   // only judge once the whole code is entered
+    if (buf.every((x, i) => x === CODE[i])) {
+      msg.textContent = "Access granted.";
+      setTimeout(unlock, 350);
+    } else {
+      bad = true; msg.textContent = "Wrong code. Try again.";
+      gate.classList.remove("shake"); void gate.offsetWidth; gate.classList.add("shake");
+      render();
+      badTimer = setTimeout(() => { clearBad(); render(); }, 1000);
+    }
+  }
+
+  // ---- physical keyboard: highlight keys and fill the text box ----
+  document.addEventListener("keydown", e => {
+    if (unlocked) return;
+    const el = els[e.code]; if (el) el.classList.add("down");
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Tab" || e.key === "Escape" || /^F\d+$/.test(e.key)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.key === "Backspace") return back();
+    const v = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (v.length > 1 && v.indexOf("Arrow") !== 0) return;
+    press(v);
+  });
+  document.addEventListener("keyup", e => { const el = els[e.code]; if (el) el.classList.remove("down"); });
+  window.addEventListener("blur", () => Object.values(els).forEach(el => el.classList.remove("down")));
+
+  // ---- on-screen keyboard (mouse / touch) ----
+  kb.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".k"); if (!b) return;
+    e.preventDefault();
+    b.classList.add("down");
+    const up = () => { b.classList.remove("down"); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    if (b.dataset.bs) back(); else if (b.dataset.v !== undefined) press(b.dataset.v);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
