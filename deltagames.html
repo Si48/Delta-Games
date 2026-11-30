@@ -1873,360 +1873,38 @@ reset();
     // Link buttons: replace PASTE_ADDRESS_HERE with the web address. These open in a new tab.
     { title: "TV Shows", url: "https://docs.google.com/document/d/13zQ6croUWdTY-mhxgVVjuCP_0pIVL7OzmbrugodNrbA/edit?tab=t.0" },
     { title: "Movies",   url: "https://docs.google.com/document/d/1AdiwK4G1f-QL8YXx0tFduYCHW470JGt_TL8quke4hh8/edit?tab=t.0" },
-{
+    {
       title: "GN-Math",
       embed: `<!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gn-math | Games, Tools &amp; More</title>
 <style>
-  :root {
-    --teal: rgb(0, 255, 255);
-    --magenta: rgb(255, 0, 255);
-    --grad: linear-gradient(90deg, rgb(0, 255, 255), rgb(255, 0, 255));
-    --bg: #07070d;
-    --panel: #11111c;
-    --panel2: #181826;
-    --text: #e8eaf2;
-    --muted: #8a8fa6;
-    --line: rgba(255, 255, 255, .1);
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  .frame {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
   }
-  * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-    display: flex; flex-direction: column; overflow: hidden;
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    display: block;
   }
-  body::before { /* soft gradient glow */
-    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .12;
-    background: var(--grad); filter: blur(120px); transform: scale(.6, .35) translateY(-80%);
-  }
-  .gtext { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  main { flex: 1; min-height: 0; position: relative; }
-  .view { position: absolute; inset: 0; display: none; overflow: auto; padding: 28px; }
-  .view.active { display: block; }
-
-  /* Home */
-  #home { text-align: center; padding-top: 12vh; }
-  #home h1 { font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: -2px; }
-  #home p { color: var(--muted); margin: 8px 0 28px; }
-  .bar {
-    display: flex; align-items: center; max-width: 560px; margin: 0 auto;
-    border-radius: 14px; padding: 2px; background: var(--grad);
-  }
-  .bar input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: var(--panel);
-    color: var(--text); padding: 14px 16px; font-size: 1rem; border-radius: 12px 0 0 12px;
-  }
-  .bar button {
-    border: 0; background: var(--panel); color: var(--text); font-size: 1.1rem;
-    padding: 0 18px; align-self: stretch; cursor: pointer; border-radius: 0 12px 12px 0;
-  }
-  .bar button:hover { background: var(--panel2); }
-  .quick { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
-  .chip, .btn {
-    border: 1px solid var(--line); background: var(--panel); color: var(--text);
-    padding: 9px 16px; border-radius: 999px; cursor: pointer; font-size: .9rem;
-    transition: border-color .15s, transform .15s;
-  }
-  .chip:hover, .btn:hover { border-color: var(--teal); transform: translateY(-1px); }
-
-  /* Games */
-  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-  .tools input, .tools select {
-    background: var(--panel); color: var(--text); border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 14px; font-size: .95rem; outline: 0;
-  }
-  .tools input { flex: 1; min-width: 180px; }
-  .tools input:focus, .tools select:focus { border-color: var(--teal); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-  .tile {
-    position: relative; background: var(--panel); border-radius: 14px; padding: 18px;
-    min-height: 120px; cursor: pointer; display: flex; flex-direction: column;
-    justify-content: flex-end; border: 1px solid var(--line); overflow: hidden;
-    transition: transform .15s;
-  }
-  .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--grad); }
-  .tile:hover { transform: translateY(-3px); border-color: rgba(0, 255, 255, .5); }
-  .tile b { font-size: 1.05rem; }
-  .tile small { color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
-  .empty { color: var(--muted); grid-column: 1 / -1; text-align: center; padding: 40px 0; }
-
-  /* Player + Browser shared */
-  .frame-wrap { display: flex; flex-direction: column; height: 100%; }
-  .frame-wrap iframe { flex: 1; border: 1px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
-  .frame-bar { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
-  .frame-bar .title { flex: 1; font-weight: 600; }
-  #browser .bar { max-width: none; flex: 1; margin: 0; }
-  #browser .bar input { border-radius: 10px 0 0 10px; padding: 10px 14px; }
-  #note { color: var(--muted); font-size: .8rem; margin-top: 8px; }
-
-  /* Drawing */
-  #draw .frame-bar input[type=range] { accent-color: var(--magenta); }
-  #draw input[type=color] { width: 38px; height: 34px; border: 0; background: none; padding: 0; }
-  canvas {
-    flex: 1; width: 100%; min-height: 0; border-radius: 12px; touch-action: none;
-    background: #0d0d16; border: 1px solid var(--line); cursor: crosshair;
-  }
-
-  /* Taskbar */
-  footer {
-    display: flex; align-items: center; gap: 6px; padding: 8px 12px; position: relative;
-    background: rgba(17, 17, 28, .95); border-top: 1px solid var(--line);
-  }
-  footer::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--grad); }
-  .logo { font-weight: 800; padding: 0 10px; font-size: 1.1rem; }
-  .app {
-    display: flex; align-items: center; gap: 6px; background: none; color: var(--muted);
-    border: 0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: .9rem;
-  }
-  .app:hover { background: var(--panel2); color: var(--text); }
-  .app.active { background: var(--panel2); color: var(--text); box-shadow: inset 0 -2px 0 var(--teal); }
-  #clock { margin-left: auto; color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }
-  @media (max-width: 640px) { .app span { display: none; } #clock { display: none; } .view { padding: 16px; } }
-
-  /* ---------- Extra polish ---------- */
-  body::before { display: none; }
-  body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background:
-      radial-gradient(60% 40% at 0% 0%, rgba(0,255,255,.16), transparent 70%),
-      radial-gradient(60% 40% at 100% 100%, rgba(255,0,255,.16), transparent 70%),
-      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
-      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px;
-    animation: drift 14s linear infinite;
-  }
-  @keyframes drift { to { background-position: 0 0, 0 0, 0 44px, 44px 0; } }
-  main, footer { position: relative; z-index: 1; }
-  #home h1 {
-    font-weight: 800;
-    filter: drop-shadow(0 0 16px rgba(0,255,255,.45)) drop-shadow(0 0 32px rgba(255,0,255,.35));
-    animation: pulse 3.5s ease-in-out infinite;
-  }
-  @keyframes pulse { 50% { filter: drop-shadow(0 0 24px rgba(0,255,255,.7)) drop-shadow(0 0 48px rgba(255,0,255,.55)); } }
-  .bar { box-shadow: 0 0 24px rgba(0,255,255,.18), 0 0 34px rgba(255,0,255,.14); }
-  .chip:hover, .btn:hover { box-shadow: 0 0 14px rgba(0,255,255,.35); }
-  .tile { background: linear-gradient(160deg, rgba(24,24,38,.9), rgba(14,14,24,.9)); }
-  .tile:hover { box-shadow: 0 0 22px rgba(0,255,255,.25), 0 0 30px rgba(255,0,255,.2); border-color: transparent; }
-  footer { background: rgba(12,12,22,.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  .app.active { box-shadow: none; position: relative; }
-  .app.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--grad); }
-  .logo { font-size: 1.3rem; letter-spacing: -1px; filter: drop-shadow(0 0 8px rgba(0,255,255,.5)); }
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-thumb { background: var(--grad); border-radius: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
 </style>
 </head>
 <body>
-
-<main>
-  <!-- HOME -->
-  <section class="view active" id="home">
-    <h1 class="gtext">gn-math</h1>
-    <p>Browse <a href="#" data-go="games" class="gtext">games</a>, doodle in <a href="#" data-go="draw" class="gtext">drawing</a>, or open the browser.</p>
-    <form class="bar" id="homeForm">
-      <input id="homeInput" placeholder="Search the web or enter a URL" autocomplete="off" autocapitalize="none" required>
-      <button aria-label="Go">↗</button>
-    </form>
-    <div class="quick">
-      <button class="chip" data-url="https://www.youtube.com">YouTube</button>
-      <button class="chip" data-url="https://www.reddit.com">Reddit</button>
-      <button class="chip" data-url="https://www.wikipedia.org">Wikipedia</button>
-      <button class="chip" data-url="https://discord.com">Discord</button>
-    </div>
-  </section>
-
-  <!-- GAMES -->
-  <section class="view" id="games">
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search games…" aria-label="Search games">
-      <select id="sort" aria-label="Sort"><option value="name">Sort: Name</option><option value="tag">Sort: Tag</option></select>
-      <select id="tag" aria-label="Filter by tag"><option value="all">All tags</option></select>
-    </div>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <!-- PLAYER -->
-  <section class="view" id="player">
-    <div class="frame-wrap">
-      <div class="frame-bar">
-        <button class="btn" data-go="games">← Back</button>
-        <span class="title gtext" id="playerTitle"></span>
-        <button class="btn" id="playerOpen">Open in new tab</button>
-      </div>
-      <iframe id="playerFrame" allowfullscreen></iframe>
-    </div>
-  </section>
-
-  <!-- DRAWING -->
-  <section class="view" id="draw">
-    <div class="frame-wrap">
-      <div class="frame-bar">
-        <input type="color" id="color" value="#00ffff" aria-label="Color">
-        <input type="range" id="size" min="1" max="40" value="4" aria-label="Brush size">
-        <button class="btn" id="rainbow">Gradient brush: off</button>
-        <button class="btn" id="clear">Clear</button>
-        <button class="btn" id="save">Save PNG</button>
-      </div>
-      <canvas id="canvas"></canvas>
-    </div>
-  </section>
-
-  <!-- BROWSER -->
-  <section class="view" id="browser">
-    <div class="frame-wrap">
-      <div class="frame-bar">
-        <button class="btn" id="bBack" title="Back">←</button>
-        <form class="bar" id="bForm">
-          <input id="bInput" placeholder="Enter a URL" autocapitalize="none" autocorrect="off" spellcheck="false">
-          <button aria-label="Go">↗</button>
-        </form>
-        <button class="btn" id="bOpen">New tab</button>
-      </div>
-      <iframe id="bFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-      <p id="note">Many sites (Google, YouTube, etc.) refuse to load inside frames. If a page stays blank, use “New tab”.</p>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <button class="logo gtext" data-go="home" aria-label="gn-math home" style="background:var(--grad);-webkit-background-clip:text;background-clip:text;border:0;cursor:pointer">gn</button>
-  <button class="app active" data-go="home">⌂ <span>Home</span></button>
-  <button class="app" data-go="games">🎮 <span>Games</span></button>
-  <button class="app" data-go="draw">🖌 <span>Drawing</span></button>
-  <button class="app" data-go="browser">🌐 <span>Browser</span></button>
-  <time id="clock"></time>
-</footer>
-
-<script>
-/* ---------- Edit this list to add your own games / links ---------- */
-const GAMES = [
-  { name: "Example Game",   tag: "port",     url: "https://example.com" },
-  { name: "Sample Emulator",tag: "emulator", url: "https://example.com" },
-  { name: "Quick Tool",     tag: "tools",    url: "https://example.com" },
-  { name: "Retro Classic",  tag: "nes",      url: "https://example.com" },
-  { name: "Flash Throwback",tag: "flash",    url: "https://example.com" },
-  { name: "Puzzle Pack",    tag: "port",     url: "https://example.com" }
-];
-
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-
-/* ---------- Navigation ---------- */
-function show(id) {
-  $$(".view").forEach(v => v.classList.toggle("active", v.id === id));
-  $$(".app").forEach(a => a.classList.toggle("active", a.dataset.go === id || (id === "player" && a.dataset.go === "games")));
-  if (id === "draw") sizeCanvas();
-}
-document.addEventListener("click", e => {
-  const go = e.target.closest("[data-go]");
-  if (go) { e.preventDefault(); show(go.dataset.go); }
-  const chip = e.target.closest("[data-url]");
-  if (chip) openInBrowser(chip.dataset.url);
-});
-
-/* ---------- Clock ---------- */
-const tick = () => { $("#clock").innerHTML = new Date().toLocaleTimeString() + "<br>" + new Date().toLocaleDateString(); };
-tick(); setInterval(tick, 1000);
-
-/* ---------- Games ---------- */
-const tags = [...new Set(GAMES.map(g => g.tag))].sort();
-tags.forEach(t => $("#tag").insertAdjacentHTML("beforeend", \`<option value="\${t}">\${t[0].toUpperCase() + t.slice(1)}</option>\`));
-
-function renderGames() {
-  const q = $("#q").value.toLowerCase(), tag = $("#tag").value, sort = $("#sort").value;
-  const list = GAMES
-    .filter(g => (tag === "all" || g.tag === tag) && g.name.toLowerCase().includes(q))
-    .sort((a, b) => a[sort].localeCompare(b[sort]));
-  const grid = $("#grid");
-  grid.innerHTML = "";
-  if (!list.length) { grid.innerHTML = '<p class="empty">No games found.</p>'; return; }
-  list.forEach(g => {
-    const t = document.createElement("div");
-    t.className = "tile";
-    t.innerHTML = \`<b></b><small></small>\`;
-    t.firstChild.textContent = g.name;
-    t.lastChild.textContent = g.tag;
-    t.onclick = () => play(g);
-    grid.appendChild(t);
-  });
-}
-["#q", "#sort", "#tag"].forEach(s => $(s).addEventListener("input", renderGames));
-renderGames();
-
-function play(g) {
-  $("#playerTitle").textContent = g.name;
-  $("#playerFrame").src = g.url;
-  $("#playerOpen").onclick = () => window.open(g.url, "_blank", "noopener");
-  show("player");
-}
-
-/* ---------- Browser ---------- */
-const history_ = [];
-function normalize(v) {
-  v = v.trim();
-  if (/^https?:\\/\\//i.test(v)) return v;
-  if (/^[^\\s]+\\.[a-z]{2,}(\\/.*)?$/i.test(v)) return "https://" + v;
-  return "https://duckduckgo.com/?q=" + encodeURIComponent(v);
-}
-function openInBrowser(v) {
-  const url = normalize(v);
-  history_.push(url);
-  $("#bInput").value = url;
-  $("#bFrame").src = url;
-  show("browser");
-}
-$("#homeForm").onsubmit = e => { e.preventDefault(); openInBrowser($("#homeInput").value); };
-$("#bForm").onsubmit    = e => { e.preventDefault(); openInBrowser($("#bInput").value); };
-$("#bOpen").onclick = () => $("#bInput").value && window.open(normalize($("#bInput").value), "_blank", "noopener");
-$("#bBack").onclick = () => {
-  history_.pop();
-  const prev = history_[history_.length - 1];
-  if (prev) { $("#bInput").value = prev; $("#bFrame").src = prev; }
-};
-
-/* ---------- Drawing ---------- */
-const cv = $("#canvas"), ctx = cv.getContext("2d");
-let drawing = false, last = null, rainbow = false;
-function sizeCanvas() {
-  const img = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
-  const r = cv.getBoundingClientRect();
-  if (!r.width) return;
-  cv.width = r.width; cv.height = r.height;
-  if (img) ctx.putImageData(img, 0, 0);
-}
-function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-function strokeColor(p) {
-  if (!rainbow) return $("#color").value;
-  const t = Math.max(0, Math.min(1, p.x / cv.width));
-  return \`rgb(\${Math.round(255 * t)}, \${Math.round(255 * (1 - t))}, 255)\`;
-}
-cv.addEventListener("pointerdown", e => { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener("pointermove", e => {
-  if (!drawing) return;
-  const p = pos(e);
-  ctx.strokeStyle = strokeColor(p); ctx.lineWidth = $("#size").value; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-  last = p;
-});
-["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => drawing = false));
-$("#clear").onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
-$("#rainbow").onclick = e => { rainbow = !rainbow; e.target.textContent = "Gradient brush: " + (rainbow ? "on" : "off"); };
-$("#save").onclick = () => {
-  const out = document.createElement("canvas");
-  out.width = cv.width; out.height = cv.height;
-  const c = out.getContext("2d");
-  c.fillStyle = "#0d0d16"; c.fillRect(0, 0, out.width, out.height); c.drawImage(cv, 0, 0);
-  const a = document.createElement("a"); a.download = "drawing.png"; a.href = out.toDataURL(); a.click();
-};
-window.addEventListener("resize", () => $("#draw").classList.contains("active") && sizeCanvas());
-<\/script>
+  <div class="frame">
+    <iframe src="https://gn-math.dev/" allow="fullscreen"></iframe>
+  </div>
 </body>
-</html>
-`
+</html>`
     },
 
   ];
