@@ -2037,7 +2037,7 @@ reset();
     buf.push(v);
     render();
     if (buf.length < CODE.length) return;   // only judge once the whole code is entered
-    if (buf.every((x, i) => x === CODE[i])) {
+    if (CODES.some(code => buf.every((x, i) => x === code[i]))) {
       msg.textContent = "Access granted.";
       setTimeout(unlock, 350);
     } else {
