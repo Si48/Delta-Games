@@ -2006,7 +2006,7 @@ reset();
     });
     kb.appendChild(row);
   });
-  dots.innerHTML = CODE.map(() => "<i></i>").join("");
+  dots.innerHTML = CODES[0].map(() => "<i></i>").join("");
 
   // ---- text box + progress ----
   function render() {
@@ -2036,7 +2036,7 @@ reset();
     if (bad) clearBad();
     buf.push(v);
     render();
-    if (buf.length < CODE.length) return;   // only judge once the whole code is entered
+    if (buf.length < CODES[0].length) return;   // only judge once the whole code is entered
     if (CODES.some(code => buf.every((x, i) => x === code[i]))) {
       msg.textContent = "Access granted.";
       setTimeout(unlock, 350);
