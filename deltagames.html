@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delta Games</title>
+<title>Delta Games 🎄</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --blue: rgb(0, 255, 255);
-    --pink: rgb(255, 0, 255);
+    --blue: rgb(34,170,84);
+    --pink: rgb(214,36,52);
     --grad: linear-gradient(90deg, var(--blue), var(--pink));
-    --bg: #050508;
-    --surface: #0d0d16;
-    --text: #f2f2fa;
-    --muted: #9b9bb8;
+    --bg: #06130c;
+    --surface: #0e2217;
+    --text: #fff8ee;
+    --muted: #a9c7b3;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -51,7 +51,7 @@
     background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--grad) border-box;
     border: 2px solid transparent; border-radius: 12px; padding: 9px 16px;
   }
-  .filters button[aria-pressed="true"] { background: var(--grad); color: #000; }
+  .filters button[aria-pressed="true"] { background: var(--grad); color: #fff; }
   .filters button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
@@ -65,10 +65,10 @@
   }
   .tile:hover, .tile:focus-visible {
     transform: translateY(-3px);
-    box-shadow: -6px 0 22px rgba(0, 255, 255, .28), 6px 0 22px rgba(255, 0, 255, .28);
+    box-shadow: -6px 0 22px rgba(34,170,84, .28), 6px 0 22px rgba(214,36,52, .28);
     outline: none;
   }
-  .tile:focus-visible { box-shadow: 0 0 0 2px var(--blue), -6px 0 22px rgba(0,255,255,.28), 6px 0 22px rgba(255,0,255,.28); }
+  .tile:focus-visible { box-shadow: 0 0 0 2px var(--blue), -6px 0 22px rgba(34,170,84,.28), 6px 0 22px rgba(214,36,52,.28); }
   .tile .name { font-weight: 800; font-size: 1.4rem; line-height: 1.1; }
   .tile .note { font-size: .95rem; margin-top: 8px; color: var(--muted); }
   .tile .tag {
@@ -85,7 +85,7 @@
     background: linear-gradient(#000, #000) padding-box, var(--grad) border-box; }
   #player .title { font-weight: 800; font-size: 1.1rem; flex: 1; }
   #player button {
-    font: inherit; font-weight: 800; cursor: pointer; color: #000;
+    font: inherit; font-weight: 800; cursor: pointer; color: #fff;
     background: var(--grad); border: 0; border-radius: 10px; padding: 8px 16px;
   }
   #player button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -104,8 +104,8 @@ body.locked .wrap, body.locked #player { display: none !important; }
   position: fixed; inset: 0; z-index: 90; display: flex; overflow-y: auto;
   padding: 20px 12px; text-align: center; background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(0,255,255,.16) 0%, transparent 55%),
-    radial-gradient(circle at 90% 80%, rgba(255,0,255,.16) 0%, transparent 60%);
+    radial-gradient(circle at 10% 20%, rgba(34,170,84,.16) 0%, transparent 55%),
+    radial-gradient(circle at 90% 80%, rgba(214,36,52,.16) 0%, transparent 60%);
   transition: opacity .5s ease, visibility .5s ease;
 }
 #gate.open { opacity: 0; visibility: hidden; }
@@ -127,7 +127,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
   background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
   border: 2px solid transparent; border-radius: 14px;
 }
-.entry.bad { box-shadow: 0 0 0 2px var(--pink), 0 0 22px rgba(255,0,255,.4); }
+.entry.bad { box-shadow: 0 0 0 2px var(--pink), 0 0 22px rgba(214,36,52,.4); }
 .entry .ph { font-size: 1rem; color: var(--muted); font-weight: 500; }
 .entry .caret { width: 2px; height: 1.3em; background: var(--blue); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
@@ -137,12 +137,12 @@ body.locked .wrap, body.locked #player { display: none !important; }
   flex: var(--w, 1) 1 0; min-width: 0; height: clamp(30px, 6.4vw, 44px);
   display: flex; align-items: center; justify-content: center; padding: 0;
   font: inherit; font-weight: 800; font-size: clamp(10px, 2.2vw, 15px); color: var(--text);
-  background: var(--surface); border: 1px solid #2a2a3d; border-radius: 8px; cursor: pointer;
+  background: var(--surface); border: 1px solid #245a3e; border-radius: 8px; cursor: pointer;
 }
 .k.mod { color: var(--muted); }
 .k.down {
-  background: var(--grad); color: #000; border-color: transparent; transform: translateY(1px);
-  box-shadow: -3px 0 12px rgba(0,255,255,.35), 3px 0 12px rgba(255,0,255,.35);
+  background: var(--grad); color: #fff; border-color: transparent; transform: translateY(1px);
+  box-shadow: -3px 0 12px rgba(34,170,84,.35), 3px 0 12px rgba(214,36,52,.35);
 }
 .arrows { flex: 4.5 1 0; min-width: 0; display: flex; gap: 4px; height: clamp(30px, 6.4vw, 44px); }
 .arrows > .k { flex: 1 1 0; height: auto; }
@@ -151,6 +151,19 @@ body.locked .wrap, body.locked #player { display: none !important; }
 @media (prefers-reduced-motion: reduce) { #gate.shake { animation: none; } #gate { transition: none; } .entry .caret { animation: none; } }
 #gate.shake { animation: shake .35s; }
 @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+/* Christmas */
+body{background-image:radial-gradient(circle at 15% 0%,rgba(214,36,52,.18),transparent 50%),radial-gradient(circle at 85% 100%,rgba(34,170,84,.2),transparent 55%);background-attachment:fixed}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:10px;z-index:80;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#d62434 0 24px,#ffd700 24px 36px,#22aa54 36px 60px,#fff8ee 60px 72px);box-shadow:0 2px 12px rgba(255,215,0,.35)}
+h1,.gate-title{filter:drop-shadow(0 0 10px rgba(255,215,0,.25))}
+header h1::after{content:" 🎄";-webkit-text-fill-color:initial}
+.tile{position:relative}
+.tile::after{content:"❄";position:absolute;top:10px;right:14px;color:#fff8ee;opacity:.55;font-size:1.1rem;transition:transform .4s,opacity .2s}
+.tile:hover::after{transform:rotate(180deg);opacity:1}
+.tile:hover,.tile:focus-visible{box-shadow:-6px 0 22px rgba(34,170,84,.4),6px 0 22px rgba(214,36,52,.4),0 0 18px rgba(255,215,0,.2)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+.xmas-foot{text-align:center;margin-top:36px;color:var(--muted);font-weight:800;letter-spacing:.04em}
 </style>
 </head>
 <body class="locked">
@@ -160,14 +173,14 @@ body.locked .wrap, body.locked #player { display: none !important; }
   <svg viewBox="-1 -1 7 7" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Delta Games logo">
     <defs>
       <linearGradient id="gG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0">
-        <stop offset="0" stop-color="rgb(0,255,255)"/><stop offset="1" stop-color="rgb(255,0,255)"/>
+        <stop offset="0" stop-color="rgb(34,170,84)"/><stop offset="1" stop-color="rgb(214,36,52)"/>
       </linearGradient>
     </defs>
     <rect x="-1" y="-1" width="7" height="7" rx="1" fill="#000"/>
     <path fill="url(#gG)" d="M0 0h1v1H0z M3 0h2v1H3z M1 1h2v1H1z M4 1h1v1H4z M1 2h1v1H1z M3 2h1v1H3z M0 3h1v1H0z M2 3h2v1H2z M0 4h2v1H0z M4 4h1v1H4z"/>
   </svg>
-  <div class="gate-title">Delta Games</div>
-  <p id="gmsg" aria-live="polite">Enter the code to continue.</p>
+  <div class="gate-title">🎅 Delta Games 🎄</div>
+  <p id="gmsg" aria-live="polite">Enter the code to unwrap your games. 🎁</p>
   <div class="dots" id="dots" aria-hidden="true"></div>
   <div class="entry" id="entry" aria-label="Code entry"></div>
   <div class="kb" id="kb" aria-label="On-screen keyboard"></div>
@@ -179,7 +192,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
     <svg viewBox="-1 -1 7 7" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Delta Games logo">
       <defs>
         <linearGradient id="gH" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0">
-          <stop offset="0" stop-color="rgb(0,255,255)"/><stop offset="1" stop-color="rgb(255,0,255)"/>
+          <stop offset="0" stop-color="rgb(34,170,84)"/><stop offset="1" stop-color="rgb(214,36,52)"/>
         </linearGradient>
       </defs>
       <rect x="-1" y="-1" width="7" height="7" rx="1" fill="#000"/>
@@ -193,11 +206,32 @@ body.locked .wrap, body.locked #player { display: none !important; }
   </div>
 
   <div class="grid" id="grid"></div>
+  <p class="xmas-foot">🎁 Happy Holidays from Delta Games ⛄</p>
   <p class="empty" id="empty">Nothing matches that search. Try a different word.</p>
 </div>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var c=document.getElementById('snow'),x=c.getContext('2d'),W,H,f=[];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.style.display='none';return}
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  for(var i=0;i<110;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.8+.8,s:Math.random()*.9+.4,d:Math.random()*6.28});
+  function t(){
+    x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.88)';
+    f.forEach(function(p){
+      p.y+=p.s;p.d+=.012;p.x+=Math.sin(p.d)*.5;
+      if(p.y>H+5){p.y=-5;p.x=Math.random()*W}
+      x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();
+    });
+    requestAnimationFrame(t);
+  }
+  t();
+})();
+</script>
 <div id="player" role="dialog" aria-modal="true" aria-label="Game">
-  <div class="bar2"><div class="title" id="ptitle"></div><button type="button" id="pfull">Fullscreen</button><button type="button" id="pclose">Close</button></div>
+  <div class="bar2"><div class="title" id="ptitle"></div><button type="button" id="pclose">Close</button></div>
   <iframe id="pframe" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write"></iframe>
 </div>
 
@@ -205,7 +239,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
   // Minecraft page: the Minecraft code document shown live on top, with the code editor below it.
   const MC_DOC_VIEW = "https://docs.google.com/document/d/1OEjp4ObJSHKwS6IcF4UM41NAGO0_5KM6WNPkVbqYnZw/preview";
   const MC_DOC_EDIT = "https://docs.google.com/document/d/1OEjp4ObJSHKwS6IcF4UM41NAGO0_5KM6WNPkVbqYnZw/edit?tab=t.0";
-  const EDITOR_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CiAgICA8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CiAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+CiAgICA8dGl0bGU+RnVsbHNjcmVlbiBDb2RlIEVkaXRvcjwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUV4bysyOndnaHRANTAwOzgwMCZkaXNwbGF5PXN3YXAiIHJlbD0ic3R5bGVzaGVldCI+CiAgICA8c3R5bGU+CiAgICAgICAgLyogRlVMTFNDUkVFTiBMQVlPVVQgKi8KICAgICAgICAqIHsgYm94LXNpemluZzogYm9yZGVyLWJveDsgfQoKICAgICAgICBodG1sLCBib2R5IHsKICAgICAgICAgICAgbWFyZ2luOiAwOwogICAgICAgICAgICBwYWRkaW5nOiAwOwogICAgICAgICAgICBoZWlnaHQ6IDEwMCU7CiAgICAgICAgICAgIGZvbnQtZmFtaWx5OiAiRXhvIDIiLCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA1MDA7CiAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47CiAgICAgICAgICAgIGJhY2tncm91bmQtY29sb3I6ICMwNTA1MDg7CiAgICAgICAgICAgIGNvbG9yOiAjZjJmMmZhOwogICAgICAgIH0KCiAgICAgICAgLyogSEVBREVSIC8gVE9PTEJBUiAqLwogICAgICAgIC50b29sYmFyIHsKICAgICAgICAgICAgaGVpZ2h0OiA1MHB4OwogICAgICAgICAgICBiYWNrZ3JvdW5kOiAjMGQwZDE2OwogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyOwogICAgICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47CiAgICAgICAgICAgIHBhZGRpbmc6IDAgMjBweDsKICAgICAgICAgICAgYm9yZGVyLWJvdHRvbTogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKSAxOwogICAgICAgIH0KCiAgICAgICAgLnRpdGxlIHsKICAgICAgICAgICAgZm9udC1zaXplOiAxNXB4OwogICAgICAgICAgICBmb250LXdlaWdodDogODAwOwogICAgICAgICAgICBsZXR0ZXItc3BhY2luZzogLjA0ZW07CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgLXdlYmtpdC1iYWNrZ3JvdW5kLWNsaXA6IHRleHQ7CiAgICAgICAgICAgIGJhY2tncm91bmQtY2xpcDogdGV4dDsKICAgICAgICAgICAgY29sb3I6IHRyYW5zcGFyZW50OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uIHsKICAgICAgICAgICAgZm9udC1mYW1pbHk6IGluaGVyaXQ7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA4MDA7CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgY29sb3I6ICMwMDA7CiAgICAgICAgICAgIGJvcmRlcjogbm9uZTsKICAgICAgICAgICAgcGFkZGluZzogOHB4IDE4cHg7CiAgICAgICAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgICAgICAgIGN1cnNvcjogcG9pbnRlcjsKICAgICAgICAgICAgZm9udC1zaXplOiAxNHB4OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uOmhvdmVyIHsgZmlsdGVyOiBicmlnaHRuZXNzKDEuMTUpOyB9CiAgICAgICAgLnRiIHsgZGlzcGxheTogZmxleDsgZ2FwOiAxMHB4OyB9CgogICAgICAgIC8qIEVESVRPUiBBTkQgUFJFVklFVyBTUExJVCAqLwogICAgICAgIC5jb250YWluZXIgewogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBoZWlnaHQ6IGNhbGMoMTAwdmggLSA1MHB4KTsKICAgICAgICAgICAgd2lkdGg6IDEwMCU7CiAgICAgICAgfQoKICAgICAgICB0ZXh0YXJlYSB7CiAgICAgICAgICAgIGZsZXg6IDE7CiAgICAgICAgICAgIGhlaWdodDogMTAwJTsKICAgICAgICAgICAgYmFja2dyb3VuZDogIzBkMGQxNjsKICAgICAgICAgICAgY29sb3I6ICNmMmYyZmE7CiAgICAgICAgICAgIGNhcmV0LWNvbG9yOiByZ2IoMCwyNTUsMjU1KTsKICAgICAgICAgICAgcGFkZGluZzogMjBweDsKICAgICAgICAgICAgZm9udC1mYW1pbHk6ICJFeG8gMiIsIHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsKICAgICAgICAgICAgZm9udC13ZWlnaHQ6IDUwMDsKICAgICAgICAgICAgZm9udC1zaXplOiAxNnB4OwogICAgICAgICAgICBib3JkZXI6IG5vbmU7CiAgICAgICAgICAgIGJvcmRlci1yaWdodDogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCgxODBkZWcsIHJnYigwLDI1NSwyNTUpLCByZ2IoMjU1LDAsMjU1KSkgMTsKICAgICAgICAgICAgb3V0bGluZTogbm9uZTsKICAgICAgICAgICAgcmVzaXplOiBub25lOwogICAgICAgIH0KCiAgICAgICAgdGV4dGFyZWE6OnBsYWNlaG9sZGVyIHsgY29sb3I6ICM5YjliYjg7IH0KCiAgICAgICAgaWZyYW1lIHsKICAgICAgICAgICAgZmxleDogMTsKICAgICAgICAgICAgaGVpZ2h0OiAxMDAlOwogICAgICAgICAgICBiYWNrZ3JvdW5kOiB3aGl0ZTsKICAgICAgICAgICAgYm9yZGVyOiBub25lOwogICAgICAgIH0KICAgIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CgogICAgPGRpdiBjbGFzcz0idG9vbGJhciI+CiAgICAgICAgPGRpdiBjbGFzcz0idGl0bGUiPkhUTUwgRURJVE9SPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0idGIiPjxidXR0b24gaWQ9ImZzQnRuIiBvbmNsaWNrPSJ0b2dnbGVGdWxsc2NyZWVuKCkiPkZ1bGxzY3JlZW48L2J1dHRvbj48YnV0dG9uIG9uY2xpY2s9Im9wZW5Jbk5ld1RhYigpIj5PcGVuIGluIE5ldyBUYWIg4oaXPC9idXR0b24+PC9kaXY+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJjb250YWluZXIiPgogICAgICAgIDx0ZXh0YXJlYSBpZD0iZWRpdG9yIiBzcGVsbGNoZWNrPSJmYWxzZSIgcGxhY2Vob2xkZXI9IldyaXRlIEhUTUwgaGVyZS4uLiI+PC90ZXh0YXJlYT4KICAgICAgICA8aWZyYW1lIGlkPSJwcmV2aWV3Ij48L2lmcmFtZT4KICAgIDwvZGl2PgoKICAgIDxzY3JpcHQ+CiAgICAgICAgY29uc3QgZWRpdG9yID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2VkaXRvcicpOwogICAgICAgIGNvbnN0IHByZXZpZXcgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncHJldmlldycpOwoKICAgICAgICAvLyBVcGRhdGUgc2lkZS1ieS1zaWRlIHByZXZpZXcgbGl2ZQogICAgICAgIGVkaXRvci5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsICgpID0+IHsKICAgICAgICAgICAgY29uc3QgY29udGVudCA9IGVkaXRvci52YWx1ZTsKICAgICAgICAgICAgY29uc3QgZG9jID0gcHJldmlldy5jb250ZW50RG9jdW1lbnQgfHwgcHJldmlldy5jb250ZW50V2luZG93LmRvY3VtZW50OwogICAgICAgICAgICBkb2Mub3BlbigpOwogICAgICAgICAgICBkb2Mud3JpdGUoY29udGVudCk7CiAgICAgICAgICAgIGRvYy5jbG9zZSgpOwogICAgICAgIH0pOwoKICAgICAgICAvLyBGdWxsc2NyZWVuIHRvZ2dsZSBmb3IgdGhlIHdob2xlIGVkaXRvciAoY29kZSBib3ggYW5kIHByZXZpZXcpCiAgICAgICAgZnVuY3Rpb24gdG9nZ2xlRnVsbHNjcmVlbigpIHsKICAgICAgICAgICAgY29uc3QgZCA9IGRvY3VtZW50LCBlbCA9IGQuZG9jdW1lbnRFbGVtZW50OwogICAgICAgICAgICBpZiAoZC5mdWxsc2NyZWVuRWxlbWVudCB8fCBkLndlYmtpdEZ1bGxzY3JlZW5FbGVtZW50KSB7CiAgICAgICAgICAgICAgICAoZC5leGl0RnVsbHNjcmVlbiB8fCBkLndlYmtpdEV4aXRGdWxsc2NyZWVuKS5jYWxsKGQpOwogICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICB9CiAgICAgICAgICAgIGNvbnN0IGdvID0gZWwucmVxdWVzdEZ1bGxzY3JlZW4gfHwgZWwud2Via2l0UmVxdWVzdEZ1bGxzY3JlZW47CiAgICAgICAgICAgIGlmICghZ28pIHsgYWxlcnQoIkZ1bGxzY3JlZW4gaXMgbm90IGF2YWlsYWJsZSBpbiB0aGlzIGJyb3dzZXIuIik7IHJldHVybjsgfQogICAgICAgICAgICBjb25zdCByID0gZ28uY2FsbChlbCk7CiAgICAgICAgICAgIGlmIChyICYmIHIuY2F0Y2gpIHIuY2F0Y2goKCkgPT4gYWxlcnQoIkZ1bGxzY3JlZW4gd2FzIGJsb2NrZWQgYnkgdGhlIGJyb3dzZXIuIikpOwogICAgICAgIH0KICAgICAgICBmdW5jdGlvbiBzeW5jRnMoKSB7CiAgICAgICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmc0J0bicpLnRleHRDb250ZW50ID0KICAgICAgICAgICAgICAgIChkb2N1bWVudC5mdWxsc2NyZWVuRWxlbWVudCB8fCBkb2N1bWVudC53ZWJraXRGdWxsc2NyZWVuRWxlbWVudCkgPyAnRXhpdCBGdWxsc2NyZWVuJyA6ICdGdWxsc2NyZWVuJzsKICAgICAgICB9CiAgICAgICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignZnVsbHNjcmVlbmNoYW5nZScsIHN5bmNGcyk7CiAgICAgICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignd2Via2l0ZnVsbHNjcmVlbmNoYW5nZScsIHN5bmNGcyk7CgogICAgICAgIC8vIEZ1bmN0aW9uIHRvIGxhdW5jaCB0aGUgY3VycmVudCBjb2RlIGluIGEgbmV3IHdpbmRvdwogICAgICAgIGZ1bmN0aW9uIG9wZW5Jbk5ld1RhYigpIHsKICAgICAgICAgICAgY29uc3QgY29kZSA9IGVkaXRvci52YWx1ZTsKICAgICAgICAgICAgY29uc3QgbmV3V2luZG93ID0gd2luZG93Lm9wZW4oKTsKICAgICAgICAgICAgaWYgKG5ld1dpbmRvdykgewogICAgICAgICAgICAgICAgbmV3V2luZG93LmRvY3VtZW50Lm9wZW4oKTsKICAgICAgICAgICAgICAgIG5ld1dpbmRvdy5kb2N1bWVudC53cml0ZShjb2RlKTsKICAgICAgICAgICAgICAgIG5ld1dpbmRvdy5kb2N1bWVudC5jbG9zZSgpOwogICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgYWxlcnQoIlBvcHVwIGJsb2NrZWQhIFBsZWFzZSBhbGxvdyBwb3B1cHMgdG8gb3BlbiB0aGUgcHJldmlldy4iKTsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgLy8gT3B0aW9uYWw6IERlZmF1bHQgc3RhcnRpbmcgY29kZQogICAgICAgIGVkaXRvci52YWx1ZSA9IGA8IURPQ1RZUEUgaHRtbD5cbjxodG1sPlxuPGhlYWQ+XG48c3R5bGU+XG4gIGJvZHkgeyBmb250LWZhbWlseTogc2Fucy1zZXJpZjsgdGV4dC1hbGlnbjogY2VudGVyOyBwYWRkaW5nLXRvcDogNTBweDsgfVxuICBoMSB7IGNvbG9yOiAjMDA3YWNjOyB9XG48L3N0eWxlPlxuPC9oZWFkPlxuPGJvZHk+XG4gIDxoMT5IZXksIHRoZXJlITwvaDE+XG4gIDxwPlB1dCBzb21lIGNvZGUgaW4gYW5kIHByZXNzICJPcGVuIGluIE5ldyBUYWIiIHRvIHBsYXkgTWluZWNyYWZ0LjwvcD5cbjwvYm9keT5cbjwvaHRtbD5gOwogICAgICAgIGVkaXRvci5kaXNwYXRjaEV2ZW50KG5ldyBFdmVudCgnaW5wdXQnKSk7CiAgICA8L3NjcmlwdD4KCjwvYm9keT4KPC9odG1sPg=="; // the code editor, exactly as supplied
+  const EDITOR_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CiAgICA8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CiAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+CiAgICA8dGl0bGU+RnVsbHNjcmVlbiBDb2RlIEVkaXRvcjwvdGl0bGU+CiAgICA8bGluayBocmVmPSJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUV4bysyOndnaHRANTAwOzgwMCZkaXNwbGF5PXN3YXAiIHJlbD0ic3R5bGVzaGVldCI+CiAgICA8c3R5bGU+CiAgICAgICAgLyogRlVMTFNDUkVFTiBMQVlPVVQgKi8KICAgICAgICAqIHsgYm94LXNpemluZzogYm9yZGVyLWJveDsgfQoKICAgICAgICBodG1sLCBib2R5IHsKICAgICAgICAgICAgbWFyZ2luOiAwOwogICAgICAgICAgICBwYWRkaW5nOiAwOwogICAgICAgICAgICBoZWlnaHQ6IDEwMCU7CiAgICAgICAgICAgIGZvbnQtZmFtaWx5OiAiRXhvIDIiLCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA1MDA7CiAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47CiAgICAgICAgICAgIGJhY2tncm91bmQtY29sb3I6ICMwNTA1MDg7CiAgICAgICAgICAgIGNvbG9yOiAjZjJmMmZhOwogICAgICAgIH0KCiAgICAgICAgLyogSEVBREVSIC8gVE9PTEJBUiAqLwogICAgICAgIC50b29sYmFyIHsKICAgICAgICAgICAgaGVpZ2h0OiA1MHB4OwogICAgICAgICAgICBiYWNrZ3JvdW5kOiAjMGQwZDE2OwogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyOwogICAgICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47CiAgICAgICAgICAgIHBhZGRpbmc6IDAgMjBweDsKICAgICAgICAgICAgYm9yZGVyLWJvdHRvbTogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKSAxOwogICAgICAgIH0KCiAgICAgICAgLnRpdGxlIHsKICAgICAgICAgICAgZm9udC1zaXplOiAxNXB4OwogICAgICAgICAgICBmb250LXdlaWdodDogODAwOwogICAgICAgICAgICBsZXR0ZXItc3BhY2luZzogLjA0ZW07CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgLXdlYmtpdC1iYWNrZ3JvdW5kLWNsaXA6IHRleHQ7CiAgICAgICAgICAgIGJhY2tncm91bmQtY2xpcDogdGV4dDsKICAgICAgICAgICAgY29sb3I6IHRyYW5zcGFyZW50OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uIHsKICAgICAgICAgICAgZm9udC1mYW1pbHk6IGluaGVyaXQ7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA4MDA7CiAgICAgICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCg5MGRlZywgcmdiKDAsMjU1LDI1NSksIHJnYigyNTUsMCwyNTUpKTsKICAgICAgICAgICAgY29sb3I6ICMwMDA7CiAgICAgICAgICAgIGJvcmRlcjogbm9uZTsKICAgICAgICAgICAgcGFkZGluZzogOHB4IDE4cHg7CiAgICAgICAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgICAgICAgIGN1cnNvcjogcG9pbnRlcjsKICAgICAgICAgICAgZm9udC1zaXplOiAxNHB4OwogICAgICAgIH0KCiAgICAgICAgYnV0dG9uOmhvdmVyIHsgZmlsdGVyOiBicmlnaHRuZXNzKDEuMTUpOyB9CgogICAgICAgIC8qIEVESVRPUiBBTkQgUFJFVklFVyBTUExJVCAqLwogICAgICAgIC5jb250YWluZXIgewogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OwogICAgICAgICAgICBoZWlnaHQ6IGNhbGMoMTAwdmggLSA1MHB4KTsKICAgICAgICAgICAgd2lkdGg6IDEwMCU7CiAgICAgICAgfQoKICAgICAgICB0ZXh0YXJlYSB7CiAgICAgICAgICAgIGZsZXg6IDE7CiAgICAgICAgICAgIGhlaWdodDogMTAwJTsKICAgICAgICAgICAgYmFja2dyb3VuZDogIzBkMGQxNjsKICAgICAgICAgICAgY29sb3I6ICNmMmYyZmE7CiAgICAgICAgICAgIGNhcmV0LWNvbG9yOiByZ2IoMCwyNTUsMjU1KTsKICAgICAgICAgICAgcGFkZGluZzogMjBweDsKICAgICAgICAgICAgZm9udC1mYW1pbHk6ICJFeG8gMiIsIHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsKICAgICAgICAgICAgZm9udC13ZWlnaHQ6IDUwMDsKICAgICAgICAgICAgZm9udC1zaXplOiAxNnB4OwogICAgICAgICAgICBib3JkZXI6IG5vbmU7CiAgICAgICAgICAgIGJvcmRlci1yaWdodDogM3B4IHNvbGlkIHRyYW5zcGFyZW50OwogICAgICAgICAgICBib3JkZXItaW1hZ2U6IGxpbmVhci1ncmFkaWVudCgxODBkZWcsIHJnYigwLDI1NSwyNTUpLCByZ2IoMjU1LDAsMjU1KSkgMTsKICAgICAgICAgICAgb3V0bGluZTogbm9uZTsKICAgICAgICAgICAgcmVzaXplOiBub25lOwogICAgICAgIH0KCiAgICAgICAgdGV4dGFyZWE6OnBsYWNlaG9sZGVyIHsgY29sb3I6ICM5YjliYjg7IH0KCiAgICAgICAgaWZyYW1lIHsKICAgICAgICAgICAgZmxleDogMTsKICAgICAgICAgICAgaGVpZ2h0OiAxMDAlOwogICAgICAgICAgICBiYWNrZ3JvdW5kOiB3aGl0ZTsKICAgICAgICAgICAgYm9yZGVyOiBub25lOwogICAgICAgIH0KICAgIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CgogICAgPGRpdiBjbGFzcz0idG9vbGJhciI+CiAgICAgICAgPGRpdiBjbGFzcz0idGl0bGUiPkhUTUwgRURJVE9SPC9kaXY+CiAgICAgICAgPGJ1dHRvbiBvbmNsaWNrPSJvcGVuSW5OZXdUYWIoKSI+T3BlbiBpbiBOZXcgVGFiIOKGlzwvYnV0dG9uPgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY29udGFpbmVyIj4KICAgICAgICA8dGV4dGFyZWEgaWQ9ImVkaXRvciIgc3BlbGxjaGVjaz0iZmFsc2UiIHBsYWNlaG9sZGVyPSJXcml0ZSBIVE1MIGhlcmUuLi4iPjwvdGV4dGFyZWE+CiAgICAgICAgPGlmcmFtZSBpZD0icHJldmlldyI+PC9pZnJhbWU+CiAgICA8L2Rpdj4KCiAgICA8c2NyaXB0PgogICAgICAgIGNvbnN0IGVkaXRvciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdlZGl0b3InKTsKICAgICAgICBjb25zdCBwcmV2aWV3ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByZXZpZXcnKTsKCiAgICAgICAgLy8gVXBkYXRlIHNpZGUtYnktc2lkZSBwcmV2aWV3IGxpdmUKICAgICAgICBlZGl0b3IuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCAoKSA9PiB7CiAgICAgICAgICAgIGNvbnN0IGNvbnRlbnQgPSBlZGl0b3IudmFsdWU7CiAgICAgICAgICAgIGNvbnN0IGRvYyA9IHByZXZpZXcuY29udGVudERvY3VtZW50IHx8IHByZXZpZXcuY29udGVudFdpbmRvdy5kb2N1bWVudDsKICAgICAgICAgICAgZG9jLm9wZW4oKTsKICAgICAgICAgICAgZG9jLndyaXRlKGNvbnRlbnQpOwogICAgICAgICAgICBkb2MuY2xvc2UoKTsKICAgICAgICB9KTsKCiAgICAgICAgLy8gRnVuY3Rpb24gdG8gbGF1bmNoIHRoZSBjdXJyZW50IGNvZGUgaW4gYSBuZXcgd2luZG93CiAgICAgICAgZnVuY3Rpb24gb3BlbkluTmV3VGFiKCkgewogICAgICAgICAgICBjb25zdCBjb2RlID0gZWRpdG9yLnZhbHVlOwogICAgICAgICAgICBjb25zdCBuZXdXaW5kb3cgPSB3aW5kb3cub3BlbigpOwogICAgICAgICAgICBpZiAobmV3V2luZG93KSB7CiAgICAgICAgICAgICAgICBuZXdXaW5kb3cuZG9jdW1lbnQub3BlbigpOwogICAgICAgICAgICAgICAgbmV3V2luZG93LmRvY3VtZW50LndyaXRlKGNvZGUpOwogICAgICAgICAgICAgICAgbmV3V2luZG93LmRvY3VtZW50LmNsb3NlKCk7CiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICBhbGVydCgiUG9wdXAgYmxvY2tlZCEgUGxlYXNlIGFsbG93IHBvcHVwcyB0byBvcGVuIHRoZSBwcmV2aWV3LiIpOwogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAvLyBPcHRpb25hbDogRGVmYXVsdCBzdGFydGluZyBjb2RlCiAgICAgICAgZWRpdG9yLnZhbHVlID0gYDwhRE9DVFlQRSBodG1sPlxuPGh0bWw+XG48aGVhZD5cbjxzdHlsZT5cbiAgYm9keSB7IGZvbnQtZmFtaWx5OiBzYW5zLXNlcmlmOyB0ZXh0LWFsaWduOiBjZW50ZXI7IHBhZGRpbmctdG9wOiA1MHB4OyB9XG4gIGgxIHsgY29sb3I6ICMwMDdhY2M7IH1cbjwvc3R5bGU+XG48L2hlYWQ+XG48Ym9keT5cbiAgPGgxPkhleSwgdGhlcmUhPC9oMT5cbiAgPHA+UHV0IHNvbWUgY29kZSBpbiBhbmQgcHJlc3MgIk9wZW4gaW4gTmV3IFRhYiIgdG8gcGxheSBNaW5lY3JhZnQuPC9wPlxuPC9ib2R5PlxuPC9odG1sPmA7CiAgICAgICAgZWRpdG9yLmRpc3BhdGNoRXZlbnQobmV3IEV2ZW50KCdpbnB1dCcpKTsKICAgIDwvc2NyaXB0PgoKPC9ib2R5Pgo8L2h0bWw+"; // the code editor, exactly as supplied
   const WRAPPER_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -217,10 +251,10 @@ body.locked .wrap, body.locked #player { display: none !important; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #000; font-family: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 500; overflow: hidden; }
   body { display: flex; flex-direction: column; }
-  .docbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 20px; background: #0d0d16; color: #9b9bb8; font-size: 14px; font-weight: 800; }
-  .docbar a { color: #00ffff; text-decoration: none; font-weight: normal; }
+  .docbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 20px; background: #0e2217; color: #a9c7b3; font-size: 14px; font-weight: 800; }
+  .docbar a { color: #22aa54; text-decoration: none; font-weight: normal; }
   .docbar a:hover { text-decoration: underline; }
-  #doc { flex: 0 0 40%; min-height: 0; width: 100%; border: 0; border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, rgb(0,255,255), rgb(255,0,255)) 1; background: #fff; }
+  #doc { flex: 0 0 40%; min-height: 0; width: 100%; border: 0; border-bottom: 3px solid transparent; border-image: linear-gradient(90deg, rgb(34,170,84), rgb(214,36,52)) 1; background: #fff; }
   #ed { flex: 1; min-height: 0; width: 100%; border: 0; background: #1e1e1e; }
 </style>
 </head>
@@ -257,13 +291,13 @@ body.locked .wrap, body.locked #player { display: none !important; }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #08170f; }
   .frame {
     box-sizing: border-box;
     height: 100%;
     padding: 4px;
     border-radius: 12px;
-    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+    background: linear-gradient(90deg, #22aa54, #d62434);
   }
   iframe {
     width: 100%;
@@ -290,13 +324,13 @@ body.locked .wrap, body.locked #player { display: none !important; }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #08170f; }
   .frame {
     box-sizing: border-box;
     height: 100%;
     padding: 4px;
     border-radius: 12px;
-    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+    background: linear-gradient(90deg, #22aa54, #d62434);
   }
   iframe {
     width: 100%;
@@ -323,13 +357,13 @@ body.locked .wrap, body.locked #player { display: none !important; }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #08170f; }
   .frame {
     box-sizing: border-box;
     height: 100%;
     padding: 4px;
     border-radius: 12px;
-    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
+    background: linear-gradient(90deg, #22aa54, #d62434);
   }
   iframe {
     width: 100%;
@@ -359,14 +393,14 @@ body.locked .wrap, body.locked #player { display: none !important; }
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --blue: rgb(0, 255, 255);
-            --pink: rgb(255, 0, 255);
+            --blue: rgb(34,170,84);
+            --pink: rgb(214,36,52);
             --grad: linear-gradient(90deg, var(--blue), var(--pink));
-            --bg-color: #050508;
-            --card-bg: #0d0d16;
-            --border-color: #2a2a3d;
-            --text-main: #f2f2fa;
-            --text-muted: #9b9bb8;
+            --bg-color: #06130c;
+            --card-bg: #0e2217;
+            --border-color: #245a3e;
+            --text-main: #fff8ee;
+            --text-muted: #a9c7b3;
         }
 
         body {
@@ -374,8 +408,8 @@ body.locked .wrap, body.locked #player { display: none !important; }
             font-weight: 500;
             background: var(--bg-color);
             background-image:
-                radial-gradient(circle at 10% 20%, rgba(0, 255, 255, 0.16) 0%, transparent 55%),
-                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.16) 0%, transparent 60%);
+                radial-gradient(circle at 10% 20%, rgba(34,170,84, 0.16) 0%, transparent 55%),
+                radial-gradient(circle at 90% 80%, rgba(214,36,52, 0.16) 0%, transparent 60%);
             background-attachment: fixed;
             min-height: 100vh;
             margin: 0;
@@ -401,7 +435,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
             gap: 12px;
             overflow-y: auto;
             border-right: 2px solid transparent;
-            border-image: linear-gradient(180deg, rgb(0, 255, 255), rgb(255, 0, 255)) 1;
+            border-image: linear-gradient(180deg, rgb(34,170,84), rgb(214,36,52)) 1;
             z-index: 1000;
             box-sizing: border-box;
         }
@@ -411,7 +445,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
         }
 
         .sidebar::-webkit-scrollbar-thumb {
-            background: #3b3b4f;
+            background: #2f6a4a;
             border-radius: 4px;
         }
 
@@ -435,7 +469,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
             border-color: transparent;
             color: #000000;
             transform: translateY(-2px);
-            box-shadow: -4px 0 16px rgba(0, 255, 255, 0.35), 4px 0 16px rgba(255, 0, 255, 0.35);
+            box-shadow: -4px 0 16px rgba(34,170,84, 0.35), 4px 0 16px rgba(214,36,52, 0.35);
         }
 
         .sidebar-btn.empty {
@@ -470,7 +504,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 12px rgba(255, 0, 255, 0.25));
+            filter: drop-shadow(0 2px 12px rgba(214,36,52, 0.25));
         }
 
         .subtitle-container {
@@ -517,7 +551,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
         }
 
         #searchInput:focus {
-            box-shadow: -4px 0 20px rgba(0, 255, 255, 0.3), 4px 0 20px rgba(255, 0, 255, 0.3);
+            box-shadow: -4px 0 20px rgba(34,170,84, 0.3), 4px 0 20px rgba(214,36,52, 0.3);
             transform: scale(1.01);
         }
 
@@ -566,7 +600,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
             width: 40px;
             height: 2px;
             background: var(--grad);
-            box-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+            box-shadow: 0 0 8px rgba(214,36,52, 0.6);
         }
 
         .buttons-container {
@@ -579,7 +613,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
         /* Game list buttons */
         input[type="button"] {
             font-family: inherit;
-            background: linear-gradient(135deg, #0f0f1a 0%, #0b0b13 100%);
+            background: linear-gradient(135deg, #0e2217 0%, #08170f 100%);
             border: 1px solid var(--border-color);
             padding: 18px 25px;
             font-size: 16px;
@@ -597,10 +631,10 @@ body.locked .wrap, body.locked #player { display: none !important; }
         }
 
         input[type="button"]:hover {
-            border-color: rgba(0, 255, 255, 0.6);
+            border-color: rgba(34,170,84, 0.6);
             color: #ffffff;
             transform: translateY(-2px) scale(1.005);
-            box-shadow: -4px 0 18px rgba(0, 255, 255, 0.2), 4px 0 18px rgba(255, 0, 255, 0.2);
+            box-shadow: -4px 0 18px rgba(34,170,84, 0.2), 4px 0 18px rgba(214,36,52, 0.2);
         }
 
         input[type="button"]:active {
@@ -837,7 +871,7 @@ body.locked .wrap, body.locked #player { display: none !important; }
 body {
     text-align: center;
     color: white;
-    background: #080810;
+    background: #06130c;
     font-family: sans-serif;
     margin: 0;
 }
@@ -845,15 +879,15 @@ body {
 h1 {
     font-size: 36px;
     background: linear-gradient(to right, 
-        rgba(0,255,255,1), 
-        rgba(255,0,255,1)
+        rgba(34,170,84,1), 
+        rgba(214,36,52,1)
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 input[type="text"] {
-    background: #171725;
+    background: #143324;
     height: 55px;
     width: 400px;
     max-width: 90%;
@@ -864,34 +898,34 @@ input[type="text"] {
     padding-left: 15px;
     outline: none;
     background-image:
-        linear-gradient(#171725, #171725),
+        linear-gradient(#143324, #143324),
         linear-gradient(to right,
-            rgba(0,255,255,1),
-            rgba(255,0,255,1)
+            rgba(34,170,84,1),
+            rgba(214,36,52,1)
         );
     background-origin: border-box;
     background-clip: padding-box, border-box;
 }
 
 input[type="text"]::placeholder {
-    color: #9999aa;
+    color: #a9c7b3;
 }
 
 input[type="text"]:focus {
-    box-shadow: 0 0 15px rgba(0,255,255,0.3);
+    box-shadow: 0 0 15px rgba(34,170,84,0.3);
 }
 
 button {
     background: linear-gradient(to right,
-        rgba(0,255,255,1),
-        rgba(255,0,255,1)
+        rgba(34,170,84,1),
+        rgba(214,36,52,1)
     );
     height: 120px;
     width: 400px;
     max-width: 90%;
     font-size: 35px;
     font-weight: bold;
-    color: #080810;
+    color: #06130c;
     border: none;
     border-radius: 12px;
     cursor: pointer;
@@ -900,7 +934,7 @@ button {
 
 button:hover {
     transform: scale(1.04);
-    box-shadow: 0 0 25px rgba(255,0,255,0.4);
+    box-shadow: 0 0 25px rgba(214,36,52,0.4);
 }
 
 </style>
@@ -981,7 +1015,7 @@ document.querySelector('button').onclick = function() {
 <title>File Helper</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--teal:rgb(0,255,255);--magenta:rgb(255,0,255);--grad:linear-gradient(90deg,var(--teal),var(--magenta));--bg:#050508;--surface:#0d0d16;--ink:#f2f2fa;--muted:#9b9bb8;--line:#2a2a3d}
+:root{--teal:rgb(34,170,84);--magenta:rgb(214,36,52);--grad:linear-gradient(90deg,var(--teal),var(--magenta));--bg:#06130c;--surface:#0e2217;--ink:#fff8ee;--muted:#a9c7b3;--line:#245a3e}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -990,7 +1024,7 @@ h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);l
 p.lead{color:var(--muted);margin:0 0 24px}
 #drop,.opts,#list,textarea{background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:14px}
 #drop{padding:36px 20px;text-align:center;transition:box-shadow .15s}
-#drop.over{box-shadow:-6px 0 22px rgba(0,255,255,.35),6px 0 22px rgba(255,0,255,.35)}
+#drop.over{box-shadow:-6px 0 22px rgba(34,170,84,.35),6px 0 22px rgba(214,36,52,.35)}
 button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 16px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box}
 button:hover:not(:disabled){background:var(--grad);color:#000}
 button.primary{background:var(--grad);color:#000}
@@ -1178,11 +1212,11 @@ async function build(){
     secs.push('<section id="'+id+'"><h2>'+esc(p)+'</h2>'+body+'</section>');
   }
   var t=esc($('title').value||'Combined files');
-  var css='body{font:16px/1.6 Georgia,serif;margin:0 auto;max-width:860px;padding:24px 20px;color:#f2f2fa;background:#050508}'
-   +'a{color:#00ffff}h1{font-size:2rem;background:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));-webkit-background-clip:text;background-clip:text;color:transparent}'
+  var css='body{font:16px/1.6 Georgia,serif;margin:0 auto;max-width:860px;padding:24px 20px;color:#fff8ee;background:#06130c}'
+   +'a{color:#22aa54}h1{font-size:2rem;background:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));-webkit-background-clip:text;background-clip:text;color:transparent}'
    +'section{border-top:1px solid #8884;padding-top:8px;margin-top:32px}h2{font-size:1.15rem;word-break:break-all}'
-   +'pre{background:#0d0d16;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 monospace;border-radius:6px}'
-   +'img{max-width:100%;height:auto}.scroll{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #8886;padding:4px 8px;text-align:left}th{background:#0d0d16}'
+   +'pre{background:#0e2217;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 monospace;border-radius:6px}'
+   +'img{max-width:100%;height:auto}.scroll{overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #8886;padding:4px 8px;text-align:left}th{background:#0e2217}'
    +'.note{opacity:.7;font-style:italic}code{font:.9em monospace}blockquote{margin:0;padding-left:12px;border-left:3px solid #8886}';
   var html='<!DOCTYPE html>'+NL+'<html lang="en">'+NL+'<head>'+NL+'<meta charset="utf-8">'+NL+'<meta name="viewport" content="width=device-width, initial-scale=1">'+NL+'<title>'+t+'</title>'+NL+'<style>'+css+'</style>'+NL+'</head>'+NL+'<body>'+NL+'<h1>'+t+'</h1>'+NL
    +(wantToc?'<nav><h2>Contents ('+list.length+')</h2><ol>'+toc.join(NL)+'</ol></nav>'+NL:'')
@@ -1220,7 +1254,7 @@ $('cp').onclick=async function(){
 <title>Quiz Maker</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+:root{--g:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));--bg:#06130c;--sf:#0e2217;--ink:#fff8ee;--mu:#a9c7b3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -1234,8 +1268,8 @@ button:hover:not(:disabled){background:var(--g);color:#000}
 button.p{background:var(--g);color:#000}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.ok:disabled{opacity:1;background:var(--g);color:#000}
-button.bad:disabled{opacity:1;background:linear-gradient(#2a0a14,#2a0a14) padding-box,#ff4d6d border-box}
-:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+button.bad:disabled{opacity:1;background:linear-gradient(#3a0f16,#3a0f16) padding-box,#ff4757 border-box}
+:focus-visible{outline:2px solid #22aa54;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
 [hidden]{display:none!important}
 #opts{display:grid;gap:10px;margin-top:16px}
@@ -1363,7 +1397,7 @@ $('back').onclick=function(){show('setup')};
 <title>QR Code Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+:root{--g:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));--bg:#06130c;--sf:#0e2217;--ink:#fff8ee;--mu:#a9c7b3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -1378,7 +1412,7 @@ input[type=color]{width:44px;height:32px;padding:0;border:0;background:none;curs
 button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:#000;padding:9px 18px;background:var(--g)}
 button:hover:not(:disabled){filter:brightness(1.12)}
 button:disabled{opacity:.4;cursor:not-allowed}
-:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+:focus-visible{outline:2px solid #22aa54;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:14px}
 #wrap{text-align:center}
 #out{display:inline-block;padding:20px;border-radius:10px;min-width:60px;min-height:60px}
@@ -1458,7 +1492,7 @@ gen();
 <title>Minesweeper</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+:root{--g:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));--bg:#06130c;--sf:#0e2217;--ink:#fff8ee;--mu:#a9c7b3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -1466,19 +1500,19 @@ main{max-width:960px;margin:0 auto;padding:20px 16px 40px;text-align:center}
 h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;margin:0 0 12px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;color:var(--mu);margin-bottom:12px}
 .bar b{color:var(--ink)}
-select{font:inherit;color:var(--ink);background:var(--sf);border:2px solid #2a2a3d;border-radius:10px;padding:6px 10px}
+select{font:inherit;color:var(--ink);background:var(--sf);border:2px solid #245a3e;border-radius:10px;padding:6px 10px}
 button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 16px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
 button:hover{background:var(--g);color:#000}
 button[aria-pressed="true"]{background:var(--g);color:#000}
-:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+:focus-visible{outline:2px solid #22aa54;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
 #grid{display:inline-grid;gap:2px;padding:8px;border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--g) border-box;max-width:100%;overflow:auto}
-#grid button{padding:0;border-radius:5px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#171725,#171725) padding-box,var(--g) border-box;border-width:1px;color:var(--ink)}
-#grid button:hover{background:linear-gradient(#22223a,#22223a) padding-box,var(--g) border-box;color:var(--ink)}
-#grid button.o{background:#08080e;border-color:#1c1c2c;cursor:default}
-#grid button.f{color:#ff00ff}
-#grid button.m,#grid button.w{background:#2a0a14;border-color:#ff4d6d;color:#ff8fa3}
-#grid button.boom{background:#ff4d6d;border-color:#ff4d6d;color:#000}
+#grid button{padding:0;border-radius:5px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#143324,#143324) padding-box,var(--g) border-box;border-width:1px;color:var(--ink)}
+#grid button:hover{background:linear-gradient(#1c4731,#1c4731) padding-box,var(--g) border-box;color:var(--ink)}
+#grid button.o{background:#06130c;border-color:#1c4731;cursor:default}
+#grid button.f{color:#d62434}
+#grid button.m,#grid button.w{background:#3a0f16;border-color:#ff4757;color:#ff8fa3}
+#grid button.boom{background:#ff4757;border-color:#ff4757;color:#000}
 #msg{color:var(--mu);min-height:3em;margin:14px 0 0}
 </style>
 </head>
@@ -1498,7 +1532,7 @@ button[aria-pressed="true"]{background:var(--g);color:#000}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var LV={b:[9,9,10],i:[16,16,40],e:[16,30,99]};
-var NC=['','#00ffff','#4de1ff','#80b3ff','#b380ff','#e066ff','#ff4dd2','#ff80b3','#ffffff'];
+var NC=['','#3ddc84','#7bed9f','#ffd700','#ffb347','#ff6b6b','#ff4757','#ff8fa3','#ffffff'];
 var R,Cn,M,mine,adj,opn,flg,els,started,over,lost,left,secs,timer,flagMode=false,sz;
 function say(t){$('msg').textContent=t}
 function ui(){('ml').textContent=left;('tm').textContent=secs}
@@ -1617,7 +1651,7 @@ newGame();
 <title>Tetris</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+:root{--g:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));--bg:#06130c;--sf:#0e2217;--ink:#fff8ee;--mu:#a9c7b3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -1634,7 +1668,7 @@ h1{font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,6vw,2.6rem);l
 .pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:8px 14px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box;touch-action:manipulation}
 button:hover{background:var(--g);color:#000}
-:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+:focus-visible{outline:2px solid #22aa54;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1662,7 +1696,7 @@ button:hover{background:var(--g);color:#000}
 var W=10,H=20,C=30,$=function(i){return document.getElementById(i)};
 var x=$('b').getContext('2d'),nc=$('n').getContext('2d');
 var SH=[[[1,1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1],[1,1]],[[0,1,1],[1,1,0]],[[0,1,0],[1,1,1]],[[1,1,0],[0,1,1]]];
-var COL=['#00ffff','#33ccff','#6699ff','#9966ff','#cc33ff','#ff00ff','#ff66cc'];
+var COL=['#22aa54','#3ddc84','#ffd700','#ffffff','#ff6b6b','#d62434','#ff4757'];
 var board,cur,nxt,score,lines,level,over,running,acc=0,last=0,best=0,bag=[];
 try{best=+localStorage.getItem('tetris-best')||0}catch(e){}
 function pick(){
@@ -1726,7 +1760,7 @@ function pause(){
 }
 function cell(ctx,r,c,k,s){ctx.fillStyle=COL[k];ctx.fillRect(c*s+1,r*s+1,s-2,s-2)}
 function draw(){
-  x.fillStyle='#0d0d16';x.fillRect(0,0,W*C,H*C);
+  x.fillStyle='#0e2217';x.fillRect(0,0,W*C,H*C);
   x.strokeStyle='rgba(255,255,255,.04)';
   for(var i=1;i<W;i++){x.beginPath();x.moveTo(i*C,0);x.lineTo(i*C,H*C);x.stroke()}
   for(var j=1;j<H;j++){x.beginPath();x.moveTo(0,j*C);x.lineTo(W*C,j*C);x.stroke()}
@@ -1738,7 +1772,7 @@ function draw(){
     x.lineWidth=1;
     cur.m.forEach(function(row,r){row.forEach(function(v,c){if(v)cell(x,cur.y+r,cur.x+c,cur.k,C)})});
   }
-  nc.fillStyle='#0d0d16';nc.fillRect(0,0,96,96);
+  nc.fillStyle='#0e2217';nc.fillRect(0,0,96,96);
   var m=nxt.m,ox=(96-m[0].length*24)/2,oy=(96-m.length*24)/2;
   m.forEach(function(row,r){row.forEach(function(v,c){if(v){nc.fillStyle=COL[nxt.k];nc.fillRect(ox+c*24+1,oy+r*24+1,22,22)}})});
 }
@@ -1775,7 +1809,7 @@ requestAnimationFrame(loop);
 <title>Snake</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:linear-gradient(90deg,rgb(0,255,255),rgb(255,0,255));--bg:#050508;--sf:#0d0d16;--ink:#f2f2fa;--mu:#9b9bb8}
+:root{--g:linear-gradient(90deg,rgb(34,170,84),rgb(214,36,52));--bg:#06130c;--sf:#0e2217;--ink:#fff8ee;--mu:#a9c7b3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:500 16px/1.5 "Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -1787,7 +1821,7 @@ canvas{width:min(400px,92vw);height:auto;border:2px solid transparent;border-rad
 #msg{color:var(--mu);min-height:3em;margin:10px 0}
 button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid transparent;color:var(--ink);padding:9px 18px;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--g) border-box}
 button:hover{background:var(--g);color:#000}
-:focus-visible{outline:2px solid #0ff;outline-offset:2px}
+:focus-visible{outline:2px solid #22aa54;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1847,12 +1881,12 @@ function pause(){
   else if(state==='pause'){state='run';say('');run()}
 }
 function draw(){
-  x.fillStyle='#0d0d16';x.fillRect(0,0,400,400);
-  x.fillStyle='#ff00ff';x.shadowColor='#ff00ff';x.shadowBlur=14;
+  x.fillStyle='#0e2217';x.fillRect(0,0,400,400);
+  x.fillStyle='#ffd700';x.shadowColor='#ffd700';x.shadowBlur=14;
   x.fillRect(food.x*S+3,food.y*S+3,S-6,S-6);x.shadowBlur=0;
   snake.forEach(function(s,i){
     var t=snake.length>1?i/(snake.length-1):0;
-    x.fillStyle='rgb('+Math.round(255*t)+','+Math.round(255*(1-t))+',255)';
+    x.fillStyle='rgb('+Math.round(34+180*t)+','+Math.round(170-134*t)+','+Math.round(84-32*t)+')';
     x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);
   });
 }
@@ -1920,7 +1954,6 @@ try{window.focus()}catch(e){}
     document.getElementById("pclose").focus();
   }
   function closeGame() {
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
     player.classList.remove("open");
     pframe.srcdoc = "";
   }
@@ -1956,27 +1989,6 @@ try{window.focus()}catch(e){}
     else openGame(Number(b.dataset.i));
   });
   document.getElementById("pclose").addEventListener("click", closeGame);
-
-  // Fullscreen button: puts the open tile page (the frame under the bar) into fullscreen.
-  const pfull = document.getElementById("pfull");
-  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
-  pfull.addEventListener("click", () => {
-    if (fsElement()) {
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      return;
-    }
-    const go = pframe.requestFullscreen || pframe.webkitRequestFullscreen;
-    if (!go) { alert("Fullscreen is not available in this browser."); return; }
-    const r = go.call(pframe);
-    if (r && r.catch) r.catch(() => alert("Fullscreen was blocked by the browser."));
-  });
-  function syncFullscreen() {
-    const on = fsElement() === pframe;
-    pfull.textContent = on ? "Exit Fullscreen" : "Fullscreen";
-    if (on) { try { pframe.contentWindow.focus(); } catch (e) {} }
-  }
-  document.addEventListener("fullscreenchange", syncFullscreen);
-  document.addEventListener("webkitfullscreenchange", syncFullscreen);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && player.classList.contains("open")) closeGame(); });
   q.addEventListener("input", renderGrid);
   renderGrid();
