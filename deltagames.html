@@ -1873,39 +1873,7 @@ reset();
     // Link buttons: replace PASTE_ADDRESS_HERE with the web address. These open in a new tab.
     { title: "TV Shows", url: "https://docs.google.com/document/d/13zQ6croUWdTY-mhxgVVjuCP_0pIVL7OzmbrugodNrbA/edit?tab=t.0" },
     { title: "Movies",   url: "https://docs.google.com/document/d/1AdiwK4G1f-QL8YXx0tFduYCHW470JGt_TL8quke4hh8/edit?tab=t.0" },
-    {
-      title: "GN-Math",
-      embed: `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0b0b12; }
-  .frame {
-    box-sizing: border-box;
-    height: 100%;
-    padding: 4px;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #00e5ff, #ff2bd6);
-  }
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 9px;
-    background: #fff;
-    display: block;
-  }
-</style>
-</head>
-<body>
-  <div class="frame">
-    <iframe src="https://gn-math.dev/#games" allow="fullscreen"></iframe>
-  </div>
-</body>
-</html>`
-    },
+    { title: "GN-Math", cloak: "https://math.31mads-smith.workers.dev/" },
 
   ];
 
@@ -1946,9 +1914,35 @@ reset();
     pframe.srcdoc = "";
   }
 
+  // Tiles with a "cloak" address act as the button themselves (same method as the Bypass page).
+  let cloakWin;
+  function openCloaked(url) {
+    if (cloakWin && !cloakWin.closed) {
+      cloakWin.focus();
+      return;
+    }
+    cloakWin = window.open();
+    if (!cloakWin) {
+      alert("Please allow pop-ups for this page.");
+      return;
+    }
+    cloakWin.document.body.style.margin = "0";
+    cloakWin.document.body.style.height = "100vh";
+    const iframe = cloakWin.document.createElement("iframe");
+    iframe.style.border = "none";
+    iframe.style.width = "100%";
+    iframe.style.height = "100%";
+    iframe.style.margin = "0";
+    iframe.src = url;
+    cloakWin.document.body.appendChild(iframe);
+  }
+
   grid.addEventListener("click", e => {
     const b = e.target.closest("button.tile");
-    if (b) openGame(Number(b.dataset.i));
+    if (!b) return;
+    const g = GAMES[Number(b.dataset.i)];
+    if (g.cloak) openCloaked(g.cloak);
+    else openGame(Number(b.dataset.i));
   });
   document.getElementById("pclose").addEventListener("click", closeGame);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && player.classList.contains("open")) closeGame(); });
