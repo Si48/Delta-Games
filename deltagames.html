@@ -164,9 +164,9 @@ body { padding-top: 62px; padding-bottom: 60px; }
 #xlights { position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 45; pointer-events: none; overflow: hidden; }
 #xlights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #xlights i { position: absolute; width: 11px; height: 17px; margin-left: -5px; background: var(--c);
-  border-radius: 45% 45% 50% 50% / 30% 30% 70% 70%; box-shadow: 0 0 10px 2px var(--c); animation: xtw 1.8s ease-in-out infinite; }
+  border-radius: 45% 45% 50% 50% / 30% 30% 70% 70%; box-shadow: 0 0 10px 2px var(--c); animation: xtw 1.4s ease-in-out infinite; }
 #xlights i::before { content: ""; position: absolute; top: -4px; left: 3px; width: 5px; height: 5px; background: #16301f; border-radius: 1px; }
-@keyframes xtw { 50% { opacity: .4; box-shadow: 0 0 3px 0 var(--c); } }
+@keyframes xtw { 0%, 100% { opacity: 1; } 45%, 55% { opacity: .12; box-shadow: 0 0 2px 0 var(--c); } }
 #xcane { position: fixed; left: 0; right: 0; bottom: 0; height: 10px; z-index: 45; pointer-events: none;
   background: repeating-linear-gradient(-45deg, #ff3045 0 12px, #fff7ea 12px 24px); box-shadow: 0 -2px 14px rgba(255,48,69,.45); }
 body.locked #xsnow { z-index: 95; }
@@ -182,7 +182,6 @@ body.locked #xlights, body.locked #xcane { z-index: 96; }
 .grid > .tile:nth-child(6n+4) .name::before { content: "🔔 "; }
 .grid > .tile:nth-child(6n+5) .name::before { content: "⛄ "; }
 .grid > .tile:nth-child(6n)   .name::before { content: "🦌 "; }
-@media (prefers-reduced-motion: reduce) { #xlights i { animation: none; } }
 </style>
 </head>
 <body class="locked">
@@ -2563,7 +2562,7 @@ try{window.focus()}catch(e){}
 <script>
 // Christmas extras: snowfall, string lights, countdown
 (function () {
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false; // always animate
   var cv = document.getElementById('xsnow'), cx = cv.getContext('2d'), W = 0, H = 0, fl = [];
   function size() {
     var r = Math.min(window.devicePixelRatio || 1, 2);
