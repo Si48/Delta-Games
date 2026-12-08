@@ -2440,6 +2440,7 @@ try{window.focus()}catch(e){}
     <label>Swap attempts
       <input id="attempts" type="number" min="1000" max="10000000" value="500000" step="1000">
     </label>
+    <button type="button" class="btn" id="flipButton">⇄ Swap source and target</button>
     <button type="button" class="btn go" id="startButton">Start</button>
     <a class="btn" id="downloadLink" hidden>Download result</a>
   </div>
@@ -2478,6 +2479,24 @@ try{window.focus()}catch(e){}
   }
   sourceInput.addEventListener("change", function () { showPreview("src", sourceInput.files[0]); });
   targetInput.addEventListener("change", function () { showPreview("tgt", targetInput.files[0]); });
+
+  /* button that trades the source and target images */
+  var flipButton = $("flipButton");
+  flipButton.addEventListener("click", function () {
+    if (running) return;
+    var s = sourceInput.files[0] || null, t = targetInput.files[0] || null;
+    if (!s && !t) { statusText.textContent = "Choose an image first."; return; }
+    function setFile(input, file) {
+      var dt = new DataTransfer();
+      if (file) dt.items.add(file);
+      input.files = dt.files;
+    }
+    setFile(sourceInput, t);
+    setFile(targetInput, s);
+    showPreview("src", t);
+    showPreview("tgt", s);
+    statusText.textContent = "Swapped the source and target images.";
+  });
 
   /* drag and drop onto the preview boxes */
   function wireDrop(boxId, input) {
@@ -2530,6 +2549,7 @@ try{window.focus()}catch(e){}
     }
     running = true;
     startButton.disabled = true;
+    flipButton.disabled = true;
     downloadLink.hidden = true;
     bar.style.width = "0%";
 
@@ -2584,7 +2604,7 @@ try{window.focus()}catch(e){}
           setTimeout(runBatch, 0);
         } else {
           canvas.toBlob(function (blob) {
-            running = false; startButton.disabled = false;
+            running = false; startButton.disabled = false; flipButton.disabled = false;
             if (!blob) { statusText.textContent = "Could not create the result image."; return; }
             downloadLink.href = URL.createObjectURL(blob);
             downloadLink.download = "pixel-match-result.png";
@@ -2597,6 +2617,7 @@ try{window.focus()}catch(e){}
     } catch (e) {
       statusText.textContent = e.message;
       startButton.disabled = false;
+      flipButton.disabled = false;
       running = false;
     }
   });
