@@ -2392,6 +2392,10 @@ try{window.focus()}catch(e){}
     background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box;
     border: 2px solid transparent; border-radius: 12px; padding: 9px 12px;
   }
+  input[type="checkbox"] { accent-color: var(--pink); width: 18px; height: 18px; }
+  input[type="number"]:disabled { opacity: .45; }
+  #bar.indeterminate i { width: 35%; transition: none; animation: slide 1.4s linear infinite; }
+  @keyframes slide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
   input[type="number"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   #status { margin: 16px 0 8px; color: var(--muted); min-height: 1.5em; }
@@ -2404,7 +2408,7 @@ try{window.focus()}catch(e){}
     display: flex; justify-content: center; align-items: center; min-height: 120px;
   }
   canvas { max-width: 100%; height: auto; display: block; border-radius: 8px; background: #050508; }
-  @media (prefers-reduced-motion: reduce) { #bar i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #bar i { transition: none; } #bar.indeterminate i { animation: none; width: 100%; margin-left: 0; opacity: .6; } }
 </style>
 </head>
 <body>
@@ -2440,8 +2444,10 @@ try{window.focus()}catch(e){}
     <label>Swap attempts
       <input id="attempts" type="number" min="1000" max="10000000" value="500000" step="1000">
     </label>
+    <label><input type="checkbox" id="infinite"> Infinite</label>
     <button type="button" class="btn" id="flipButton">⇄ Swap source and target</button>
     <button type="button" class="btn go" id="startButton">Start</button>
+    <button type="button" class="btn" id="stopButton" hidden>Stop</button>
     <a class="btn" id="downloadLink" hidden>Download result</a>
   </div>
 
@@ -2540,16 +2546,30 @@ try{window.focus()}catch(e){}
   }
 
   /* ---------- the swapping ---------- */
-  var running = false;
+  var running = false, stopRequested = false;
+  var infiniteBox = $("infinite"), stopButton = $("stopButton");
+  function setBusy(b) {
+    running = b;
+    startButton.disabled = b;
+    flipButton.disabled = b;
+    infiniteBox.disabled = b;
+    attemptsInput.disabled = b || infiniteBox.checked;
+    stopButton.hidden = !b;
+    if (!b) $("bar").classList.remove("indeterminate");
+  }
+  infiniteBox.addEventListener("change", function () { attemptsInput.disabled = infiniteBox.checked; });
+  stopButton.addEventListener("click", function () {
+    stopRequested = true;
+    statusText.textContent = "Stopping\u2026";
+  });
   startButton.addEventListener("click", async function () {
     if (running) return;
     if (!sourceInput.files[0] || !targetInput.files[0]) {
       statusText.textContent = "Please choose both images.";
       return;
     }
-    running = true;
-    startButton.disabled = true;
-    flipButton.disabled = true;
+    stopRequested = false;
+    setBusy(true);
     downloadLink.hidden = true;
     bar.style.width = "0%";
 
@@ -2565,7 +2585,10 @@ try{window.focus()}catch(e){}
       var pixels = source.data, targetPixels = target.data;
 
       var requested = Number.parseInt(attemptsInput.value, 10);
-      var attempts = Number.isFinite(requested) ? Math.max(1000, Math.min(requested, 10000000)) : 500000;
+      var infinite = infiniteBox.checked;
+      var attempts = infinite ? Infinity
+        : (Number.isFinite(requested) ? Math.max(1000, Math.min(requested, 10000000)) : 500000);
+      if (infinite) $("bar").classList.add("indeterminate");
 
       statusText.textContent = "Matching pixels\u2026";
       context.putImageData(source, 0, 0);
@@ -2597,28 +2620,32 @@ try{window.focus()}catch(e){}
         }
 
         context.putImageData(source, 0, 0);
-        bar.style.width = (attempt / attempts * 100) + "%";
-        statusText.textContent = "Tried " + attempt.toLocaleString() + " of " + attempts.toLocaleString() + " swaps\u2026";
+        if (!infinite) bar.style.width = (attempt / attempts * 100) + "%";
+        if (!stopRequested) {
+          statusText.textContent = infinite
+            ? "Tried " + attempt.toLocaleString() + " swaps\u2026 (infinite \u2013 press Stop to finish)"
+            : "Tried " + attempt.toLocaleString() + " of " + attempts.toLocaleString() + " swaps\u2026";
+        }
 
-        if (attempt < attempts) {
+        if (attempt < attempts && !stopRequested) {
           setTimeout(runBatch, 0);
         } else {
           canvas.toBlob(function (blob) {
-            running = false; startButton.disabled = false; flipButton.disabled = false;
+            setBusy(false);
             if (!blob) { statusText.textContent = "Could not create the result image."; return; }
             downloadLink.href = URL.createObjectURL(blob);
             downloadLink.download = "pixel-match-result.png";
             downloadLink.hidden = false;
-            statusText.textContent = "Finished. The result may not be an exact match.";
+            statusText.textContent = stopRequested
+              ? "Stopped after " + attempt.toLocaleString() + " swaps. You can download the result."
+              : "Finished. The result may not be an exact match.";
           }, "image/png");
         }
       }
       runBatch();
     } catch (e) {
       statusText.textContent = e.message;
-      startButton.disabled = false;
-      flipButton.disabled = false;
-      running = false;
+      setBusy(false);
     }
   });
 
