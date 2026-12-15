@@ -2697,6 +2697,134 @@ $("full").textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullsc
 { title: "TV Shows", url: "https://docs.google.com/document/d/13zQ6croUWdTY-mhxgVVjuCP_0pIVL7OzmbrugodNrbA/edit?tab=t.0" },
 { title: "Movies", url: "https://docs.google.com/document/d/1AdiwK4G1f-QL8YXx0tFduYCHW470JGt_TL8quke4hh8/edit?tab=t.0" },
 {
+title: "3Dash",
+embed: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Dash</title>
+<meta name="description" content="Play 3Dash online: a 3D rhythm platformer with spikes, portals, wave sections and custom levels.">
+<style>
+  :root {
+    --bg: #0f1a1f;
+    --panel: #172830;
+    --line: #2a4450;
+    --text: #e8f1f4;
+    --muted: #9bb3bc;
+    --accent: #ff8a3d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 2rem; }
+  .rating { color: var(--muted); font-size: .9rem; }
+  .rating b { color: #ffeb4f; }
+
+  #stage { background: #000; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+  #stage iframe { display: block; width: 100%; height: 560px; border: 0; }
+  #stage:fullscreen { border-radius: 0; border: 0; }
+  #stage:fullscreen iframe { height: 100vh; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; margin-top: 24px; }
+  h2 { margin: 0 0 8px; font-size: 1.35rem; }
+  h3 { margin: 18px 0 4px; font-size: 1.05rem; }
+  p, li { color: #c9d9df; max-width: 70ch; }
+  a { color: var(--accent); }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    #stage iframe { height: 420px; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>3Dash</h1>
+    <div class="rating"><b>★★★★☆</b> 4.1/5 · 3,497 votes</div>
+  </header>
+
+  <div id="stage">
+    <iframe id="game" src="https://geodash.org/game/3dash-embed/" title="3Dash game" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </div>
+  <div class="bar">
+    <span>Space, Up Arrow or click to jump. Esc or P pauses.</span>
+    <button id="fs" type="button">Fullscreen</button>
+  </div>
+
+  <section>
+    <h2>What is 3Dash?</h2>
+    <p>3Dash is a fast-paced 3D rhythm platformer inspired by Geometry Dash. Instead of a flat side view, it uses dynamic camera angles that make jumps and obstacles feel more intense. You dodge spikes, follow the beat and test your reactions in neon-style levels, right in the browser.</p>
+
+    <h3>Why it feels different</h3>
+    <p>The core rhythm gameplay is the same, but the moving 3D camera makes depth, obstacle distance and camera rotation part of the challenge. Wave sections, gravity portals and speed changes are less predictable, so muscle memory alone won't carry you.</p>
+
+    <h3>Features</h3>
+    <ul>
+      <li><b>3D camera:</b> read spike patterns, moving platforms and portals while judging depth.</li>
+      <li><b>Level editor:</b> build custom 3D maps with portals, spikes, jump pads and speed modifiers.</li>
+      <li><b>Skins:</b> unlock icons, cube skins and colors as you progress.</li>
+    </ul>
+
+    <h3>How to play</h3>
+    <ul>
+      <li><b>Jump / fly:</b> Space, Up Arrow or left click.</li>
+      <li><b>Pause:</b> Esc or P.</li>
+      <li><b>Wave:</b> hold to go up, release to go down.</li>
+      <li><b>Editor:</b> use mouse and keyboard to place objects.</li>
+    </ul>
+
+    <h3>Tips</h3>
+    <ul>
+      <li>Listen to the beat; many jumps follow the rhythm.</li>
+      <li>Spot portals early, since gravity and speed changes feel different in 3D.</li>
+      <li>Use practice runs to learn tight wave sections.</li>
+      <li>Don't spam inputs; controlled taps are more accurate.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>FAQs</h2>
+    <details>
+      <summary>Why does the game feel harder in 3D?</summary>
+      <p>Depth perception, camera movement and obstacle visibility all change, so you judge jump timing, spike distance and portal transitions faster than in 2D levels.</p>
+    </details>
+    <details>
+      <summary>Can I create my own levels?</summary>
+      <p>Yes. The built-in editor lets you make custom 3D maps with spikes, portals, jump pads and speed modifiers, then test and share them.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  document.getElementById('fs').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (stage.requestFullscreen) stage.requestFullscreen();
+  });
+<\/script>
+</body>
+</html>
+`
+},
+{
 title: "GN-Math",
 embed: `<!DOCTYPE html>
 <html>
